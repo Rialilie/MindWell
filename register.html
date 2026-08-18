@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindWell — Register</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #0d1b2a;
+            --teal: #2ec4b6;
+            --sage: #7fb5a0;
+            --cream: #e8e0d0;
+            --cream-dim: #b8b0a0;
+            --white: #f5f2ee;
+            --card-bg: #162235;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background-color: var(--navy);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+            padding: 40px 20px;
+        }
+
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            background-image:
+                linear-gradient(rgba(46,196,182,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(46,196,182,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: 0; pointer-events: none;
+        }
+
+        .orb { position: fixed; border-radius: 50%; filter: blur(120px); z-index: 0; pointer-events: none; }
+        .orb-1 { width: 500px; height: 500px; background: rgba(46,196,182,0.07); top: -150px; right: -80px; animation: orbDrift 12s ease-in-out infinite alternate; }
+        .orb-2 { width: 350px; height: 350px; background: rgba(127,181,160,0.06); bottom: -80px; left: -80px; animation: orbDrift 15s ease-in-out infinite alternate-reverse; }
+        @keyframes orbDrift { 0%{transform:translate(0,0)} 100%{transform:translate(30px,40px)} }
+
+        .shapes { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+        .tri { position: absolute; width: 0; height: 0; animation: triFloat 14s ease-in-out infinite; }
+        .tri-1 { border-left: 30px solid transparent; border-right: 30px solid transparent; border-bottom: 52px solid var(--teal); top: 8%; left: 4%; opacity: 0.05; }
+        .tri-2 { border-left: 20px solid transparent; border-right: 20px solid transparent; border-bottom: 36px solid var(--sage); top: 70%; left: 92%; animation-delay: 3s; opacity: 0.06; }
+        @keyframes triFloat { 0%,100%{transform:translateY(0) rotate(0deg)} 50%{transform:translateY(-20px) rotate(8deg)} }
+
+        /* Card */
+        .register-card {
+            position: relative; z-index: 1;
+            width: 100%; max-width: 480px;
+            background: var(--card-bg);
+            border: 1px solid rgba(46,196,182,0.1);
+            border-radius: 20px;
+            padding: 48px 44px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+            animation: riseUp 0.9s cubic-bezier(0.16,1,0.3,1) both;
+        }
+        @keyframes riseUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+
+        .card-top-line {
+            position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, transparent, var(--teal), transparent);
+            border-radius: 20px 20px 0 0;
+        }
+
+        .logo-mark { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+        .logo-line { width: 28px; height: 1px; background: var(--teal); opacity: 0.5; }
+        .logo-text { font-size: 0.65rem; letter-spacing: 4px; text-transform: uppercase; color: var(--teal); opacity: 0.8; }
+
+        h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.6rem; font-weight: 300;
+            color: var(--white); line-height: 1.1;
+            margin-bottom: 10px; letter-spacing: -0.5px;
+        }
+        h1 em { font-style: italic; color: var(--teal); }
+
+        .subtitle { font-size: 0.88rem; color: var(--cream-dim); line-height: 1.7; margin-bottom: 36px; font-weight: 300; }
+
+        /* Form fields */
+        .field { margin-bottom: 20px; }
+
+        .field label {
+            display: block;
+            font-size: 0.68rem; letter-spacing: 2.5px;
+            text-transform: uppercase; color: var(--teal);
+            opacity: 0.75; margin-bottom: 10px;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            padding: 13px 16px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(46,196,182,0.12);
+            border-radius: 10px;
+            color: var(--white);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.92rem; font-weight: 300;
+            transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .field input::placeholder { color: rgba(184,176,160,0.35); }
+        .field input:focus,
+        .field select:focus {
+            outline: none;
+            border-color: rgba(46,196,182,0.4);
+            background: rgba(46,196,182,0.05);
+            box-shadow: 0 0 0 3px rgba(46,196,182,0.06);
+        }
+
+        .field select option { background: var(--navy); color: var(--white); }
+
+        /* Radio group for gender */
+        .radio-group { display: flex; gap: 10px; flex-wrap: wrap; }
+        .radio-option { flex: 1; min-width: 100px; }
+        .radio-option input[type="radio"] { display: none; }
+        .radio-option label {
+            display: block; text-align: center;
+            padding: 11px 10px;
+            border: 1px solid rgba(46,196,182,0.12);
+            border-radius: 10px;
+            font-size: 0.82rem; color: var(--cream-dim);
+            cursor: pointer; letter-spacing: 0.3px;
+            transition: all 0.25s ease;
+            text-transform: none;
+            opacity: 1;
+        }
+        .radio-option label:hover { border-color: rgba(46,196,182,0.3); color: var(--white); background: rgba(46,196,182,0.05); }
+        .radio-option input[type="radio"]:checked + label {
+            border-color: var(--teal);
+            background: rgba(46,196,182,0.12);
+            color: var(--teal);
+        }
+
+        /* Error */
+        .field-error { font-size: 0.75rem; color: #e06060; margin-top: 6px; display: none; }
+        .field-error.show { display: block; }
+
+        /* Submit */
+        .btn-submit {
+            width: 100%; margin-top: 10px;
+            display: flex; align-items: center; justify-content: center; gap: 12px;
+            padding: 15px 32px;
+            border: 1px solid rgba(46,196,182,0.4); border-radius: 10px;
+            background: transparent; color: var(--teal);
+            font-family: 'Inter', sans-serif; font-size: 0.82rem;
+            font-weight: 500; letter-spacing: 2.5px; text-transform: uppercase;
+            cursor: pointer; transition: all 0.35s ease;
+            position: relative; overflow: hidden;
+        }
+        .btn-submit::before { content: ''; position: absolute; inset: 0; background: var(--teal); transform: translateX(-100%); transition: transform 0.35s ease; z-index: -1; }
+        .btn-submit:hover { color: var(--navy); }
+        .btn-submit:hover::before { transform: translateX(0); }
+        .btn-arrow { transition: transform 0.3s ease; }
+        .btn-submit:hover .btn-arrow { transform: translateX(5px); }
+
+        /* Success state */
+        .success-msg {
+            display: none; text-align: center;
+            padding: 18px; border-radius: 10px;
+            background: rgba(46,196,182,0.1);
+            border: 1px solid rgba(46,196,182,0.3);
+            color: var(--teal); font-size: 0.88rem;
+            letter-spacing: 0.5px; margin-bottom: 16px;
+            animation: riseUp 0.5s ease both;
+        }
+        .success-msg.show { display: block; }
+
+        .back-link {
+            display: block; text-align: center; margin-top: 24px;
+            color: rgba(46,196,182,0.4); font-size: 0.72rem;
+            letter-spacing: 2px; text-transform: uppercase;
+            text-decoration: none; transition: color 0.3s ease;
+        }
+        .back-link:hover { color: var(--teal); }
+    </style>
+</head>
+<body>
+
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="shapes">
+        <div class="tri tri-1"></div>
+        <div class="tri tri-2"></div>
+    </div>
+
+    <div class="register-card">
+        <div class="card-top-line"></div>
+
+        <div class="logo-mark">
+            <div class="logo-line"></div>
+            <span class="logo-text">Create Your Profile</span>
+            <div class="logo-line"></div>
+        </div>
+
+        <h1>Welcome to<br>Mind<em>Well</em></h1>
+        <p class="subtitle">Tell us a little about yourself so we can personalise your experience and track your results over time.</p>
+
+        <div class="success-msg" id="successMsg">✓ Profile created! Taking you home...</div>
+
+        <form id="registerForm">
+
+            <div class="field">
+                <label for="name">Your Name</label>
+                <input type="text" id="name" placeholder="e.g. Riya" autocomplete="off">
+                <div class="field-error" id="nameErr">Please enter your name.</div>
+            </div>
+
+            <div class="field">
+                <label for="age">Your Age</label>
+                <input type="number" id="age" placeholder="e.g. 20" min="10" max="100">
+                <div class="field-error" id="ageErr">Please enter a valid age (10–100).</div>
+            </div>
+
+            <div class="field">
+                <label>Gender</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" name="gender" id="gMale" value="Male">
+                        <label for="gMale">Male</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" name="gender" id="gFemale" value="Female">
+                        <label for="gFemale">Female</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" name="gender" id="gOther" value="Other">
+                        <label for="gOther">Other</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" name="gender" id="gPrefer" value="Prefer not to say">
+                        <label for="gPrefer">Prefer not to say</label>
+                    </div>
+                </div>
+                <div class="field-error" id="genderErr">Please select a gender option.</div>
+            </div>
+
+            <button type="submit" class="btn-submit">
+                Begin My Journey <span class="btn-arrow">→</span>
+            </button>
+
+        </form>
+
+        <a href="index.html" class="back-link">← Back to Home</a>
+    </div>
+
+    <script>
+        // If already registered, go straight home
+        const existing = localStorage.getItem('mindwellUser');
+        if (existing) {
+            window.location.href = 'index.html';
+        }
+
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const name   = document.getElementById('name').value.trim();
+            const age    = parseInt(document.getElementById('age').value);
+            const gender = document.querySelector('input[name="gender"]:checked');
+
+            let valid = true;
+
+            // Validate name
+            if (name.length < 2) {
+                document.getElementById('nameErr').classList.add('show');
+                valid = false;
+            } else {
+                document.getElementById('nameErr').classList.remove('show');
+            }
+
+            // Validate age
+            if (!age || age < 10 || age > 100) {
+                document.getElementById('ageErr').classList.add('show');
+                valid = false;
+            } else {
+                document.getElementById('ageErr').classList.remove('show');
+            }
+
+            // Validate gender
+            if (!gender) {
+                document.getElementById('genderErr').classList.add('show');
+                valid = false;
+            } else {
+                document.getElementById('genderErr').classList.remove('show');
+            }
+
+            if (!valid) return;
+
+            // Save user to localStorage
+            const user = {
+                name:   name,
+                age:    age,
+                gender: gender.value,
+                joinedAt: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }),
+                results: {
+                    stress:      null,
+                    personality: null,
+                    disorder:    null
+                }
+            };
+
+            localStorage.setItem('mindwellUser', JSON.stringify(user));
+
+            // Show success and redirect
+            document.getElementById('successMsg').classList.add('show');
+            document.getElementById('registerForm').style.opacity = '0.4';
+            document.getElementById('registerForm').style.pointerEvents = 'none';
+
+            setTimeout(() => { window.location.href = 'index.html'; }, 1500);
+        });
+    </script>
+</body>
+</html>

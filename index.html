@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindWell — Psychological Assessment</title>
+    <link rel="stylesheet" href="register.html">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #0d1b2a;
+            --teal: #2ec4b6;
+            --sage: #7fb5a0;
+            --cream: #e8e0d0;
+            --cream-dim: #b8b0a0;
+            --white: #f5f2ee;
+            --card-bg: #162235;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background-color: var(--navy);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            background-image:
+                linear-gradient(rgba(46,196,182,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(46,196,182,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: 0; pointer-events: none;
+        }
+
+        .orb { position: fixed; border-radius: 50%; filter: blur(120px); z-index: 0; pointer-events: none; }
+        .orb-1 { width: 600px; height: 600px; background: rgba(46,196,182,0.07); top: -200px; right: -100px; animation: orbDrift 12s ease-in-out infinite alternate; }
+        .orb-2 { width: 400px; height: 400px; background: rgba(127,181,160,0.06); bottom: -100px; left: -100px; animation: orbDrift 15s ease-in-out infinite alternate-reverse; }
+        @keyframes orbDrift { 0% { transform: translate(0,0); } 100% { transform: translate(30px,40px); } }
+
+        .shapes { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+        .tri { position: absolute; width: 0; height: 0; opacity: 0.06; animation: triFloat 14s ease-in-out infinite; }
+        .tri-1 { border-left: 35px solid transparent; border-right: 35px solid transparent; border-bottom: 60px solid var(--teal); top: 12%; left: 6%; }
+        .tri-2 { border-left: 25px solid transparent; border-right: 25px solid transparent; border-bottom: 44px solid var(--sage); top: 55%; left: 90%; animation-delay: 3s; opacity: 0.08; }
+        .tri-3 { border-left: 50px solid transparent; border-right: 50px solid transparent; border-bottom: 86px solid var(--teal); top: 78%; left: 4%; animation-delay: 6s; opacity: 0.04; }
+        .tri-4 { border-left: 20px solid transparent; border-right: 20px solid transparent; border-bottom: 35px solid var(--cream); top: 25%; left: 93%; animation-delay: 2s; opacity: 0.05; }
+        @keyframes triFloat { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-25px) rotate(8deg); } }
+
+        .page-wrapper {
+            position: relative; z-index: 1;
+            display: flex; flex-direction: column; align-items: center;
+            padding: 70px 24px 60px; min-height: 100vh;
+        }
+
+        header { text-align: center; margin-bottom: 60px; animation: riseUp 1s cubic-bezier(0.16,1,0.3,1) both; }
+        @keyframes riseUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+
+        .logo-mark { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+        .logo-line { width: 30px; height: 1px; background: var(--teal); opacity: 0.5; }
+        .logo-text { font-size: 0.68rem; letter-spacing: 4px; text-transform: uppercase; color: var(--teal); font-weight: 400; opacity: 0.8; }
+
+        header h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(3.2rem,7vw,5.5rem); font-weight: 300; color: var(--white); line-height: 1.05; margin-bottom: 18px; letter-spacing: -1px; }
+        header h1 em { font-style: italic; color: var(--teal); }
+        header p { font-size: 0.92rem; color: var(--cream-dim); max-width: 440px; line-height: 1.85; margin: 0 auto 36px; font-weight: 300; }
+
+        .btn-start {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 14px 34px; border: 1px solid rgba(46,196,182,0.35); border-radius: 2px;
+            background: transparent; color: var(--teal);
+            font-family: 'Inter', sans-serif; font-size: 0.78rem; font-weight: 400;
+            letter-spacing: 2.5px; text-transform: uppercase; cursor: pointer;
+            transition: all 0.35s ease; position: relative; overflow: hidden;
+        }
+        .btn-start::before { content: ''; position: absolute; inset: 0; background: var(--teal); transform: translateX(-100%); transition: transform 0.35s ease; z-index: -1; }
+        .btn-start:hover { color: var(--navy); }
+        .btn-start:hover::before { transform: translateX(0); }
+        .btn-arrow { transition: transform 0.3s ease; }
+        .btn-start:hover .btn-arrow { transform: translateX(4px); }
+
+        .divider { width: 100%; max-width: 920px; display: flex; align-items: center; gap: 20px; margin-bottom: 32px; animation: riseUp 1s ease both 0.3s; }
+        .divider-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(46,196,182,0.15), transparent); }
+        .divider-text { font-size: 0.65rem; letter-spacing: 3px; text-transform: uppercase; color: rgba(46,196,182,0.35); white-space: nowrap; }
+
+        /* GRID: 2 columns, 3 rows */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            width: 100%;
+            max-width: 920px;
+        }
+
+        /* ── CARDS ── */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid rgba(46,196,182,0.07);
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 30px rgba(0,0,0,0.4);
+            transition: transform 0.45s cubic-bezier(0.175,0.885,0.32,1.275), box-shadow 0.45s ease, border-color 0.3s ease;
+            position: relative; overflow: hidden;
+            opacity: 0; animation: cardReveal 0.7s cubic-bezier(0.16,1,0.3,1) forwards;
+        }
+        .card:nth-child(1) { animation-delay: 0.20s; --tilt: -1.2deg; }
+        .card:nth-child(2) { animation-delay: 0.35s; --tilt:  0.8deg; }
+        .card:nth-child(3) { animation-delay: 0.50s; --tilt: -0.6deg; }
+        .card:nth-child(4) { animation-delay: 0.65s; --tilt:  1.0deg; }
+        .card:nth-child(5) { animation-delay: 0.80s; --tilt: -0.9deg; }
+        .card:nth-child(6) { animation-delay: 0.95s; --tilt:  0.7deg; }
+
+        @keyframes cardReveal {
+            from { opacity: 0; transform: translateY(50px) rotate(var(--tilt,0deg)); }
+            to   { opacity: 1; transform: rotate(var(--tilt,0deg)); }
+        }
+        .card:hover {
+            transform: rotate(0deg) translateY(-10px) scale(1.02) !important;
+            box-shadow: 0 28px 70px rgba(0,0,0,0.55), 0 0 0 1px rgba(46,196,182,0.2);
+            border-color: rgba(46,196,182,0.25); z-index: 10;
+        }
+        .card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, transparent, var(--teal), transparent);
+            opacity: 0; transition: opacity 0.3s ease; z-index: 2;
+            border-radius: 20px 20px 0 0;
+        }
+        .card:hover::before { opacity: 1; }
+
+        /* New cards get a slightly different accent colour for variety */
+        .card.card-learn::before  { background: linear-gradient(90deg, transparent, #7fb5a0, transparent); }
+        .card.card-learn:hover    { box-shadow: 0 28px 70px rgba(0,0,0,0.55), 0 0 0 1px rgba(127,181,160,0.25); border-color: rgba(127,181,160,0.25); }
+        .card.card-consult::before { background: linear-gradient(90deg, transparent, #f0c070, transparent); }
+        .card.card-consult:hover  { box-shadow: 0 28px 70px rgba(0,0,0,0.55), 0 0 0 1px rgba(240,192,112,0.25); border-color: rgba(240,192,112,0.25); }
+
+        .card-img {
+            width: 100%; height: 200px;
+            display: flex; align-items: center; justify-content: center;
+            position: relative; overflow: hidden;
+            border-radius: 20px 20px 0 0;
+        }
+        .card:nth-child(1) .card-img { background: linear-gradient(135deg, #0f2233, #1a3a4a); }
+        .card:nth-child(2) .card-img { background: linear-gradient(135deg, #0f231f, #1a3530); }
+        .card:nth-child(3) .card-img { background: linear-gradient(135deg, #1a1a2e, #252040); }
+        .card:nth-child(4) .card-img { background: linear-gradient(135deg, #0f2420, #1a3228); }
+        .card:nth-child(5) .card-img { background: linear-gradient(135deg, #0f2820, #173020); }
+        .card:nth-child(6) .card-img { background: linear-gradient(135deg, #1a1a10, #2a2818); }
+
+        .card-img svg { width: 140px; height: 140px; }
+
+        .card-body { padding: 20px 22px 22px; border-top: 1px solid rgba(255,255,255,0.03); }
+        .card-tag { font-size: 0.62rem; letter-spacing: 3px; text-transform: uppercase; color: var(--teal); opacity: 0.6; margin-bottom: 7px; }
+        .card.card-learn  .card-tag { color: #7fb5a0; }
+        .card.card-consult .card-tag { color: #f0c070; }
+        .card-body h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; font-weight: 400; color: var(--white); margin-bottom: 8px; }
+        .card-body p { font-size: 0.8rem; color: rgba(184,176,160,0.6); line-height: 1.65; font-weight: 300; }
+
+        .card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.04); }
+        .card-cta { font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; color: var(--teal); opacity: 0; transform: translateX(-8px); transition: opacity 0.3s ease, transform 0.3s ease; }
+        .card.card-learn  .card-cta { color: #7fb5a0; }
+        .card.card-consult .card-cta { color: #f0c070; }
+        .card:hover .card-cta { opacity: 1; transform: translateX(0); }
+        .card-num { font-family: 'Cormorant Garamond', serif; font-size: 2rem; color: rgba(46,196,182,0.08); font-weight: 300; line-height: 1; transition: color 0.3s ease; }
+        .card.card-learn  .card-num { color: rgba(127,181,160,0.08); }
+        .card.card-consult .card-num { color: rgba(240,192,112,0.08); }
+        .card:hover .card-num { color: rgba(46,196,182,0.2); }
+        .card.card-learn:hover  .card-num { color: rgba(127,181,160,0.2); }
+        .card.card-consult:hover .card-num { color: rgba(240,192,112,0.2); }
+
+        footer { margin-top: 56px; display: flex; align-items: center; gap: 16px; animation: riseUp 1s ease both 1.2s; }
+        .footer-line { width: 24px; height: 1px; background: rgba(46,196,182,0.25); }
+        footer span { font-size: 0.72rem; color: rgba(184,176,160,0.35); letter-spacing: 1px; }
+
+        @media (max-width: 640px) { .cards-grid { grid-template-columns: 1fr; max-width: 400px; } header h1 { font-size: 3rem; } }
+
+        /* ══════════════════════════════════════
+           SVG ANIMATIONS
+        ══════════════════════════════════════ */
+
+        /* Card 1 — Stressed boy */
+        .boy-body  { animation: bodyRock 3s ease-in-out infinite; transform-origin: 70px 120px; }
+        @keyframes bodyRock { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(-3deg)} }
+        .boy-head  { animation: headHang 3s ease-in-out infinite; transform-origin: 70px 55px; }
+        @keyframes headHang { 0%,100%{transform:rotate(0deg) translateY(0)} 50%{transform:rotate(-8deg) translateY(3px)} }
+        .boy-arm-l { animation: armPress 3s ease-in-out infinite; transform-origin: 55px 80px; }
+        .boy-arm-r { animation: armPress 3s ease-in-out infinite 0.3s; transform-origin: 85px 80px; }
+        @keyframes armPress { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(10deg)} }
+        .stress-dot { animation: dotPop 2s ease-in-out infinite; }
+        .stress-dot:nth-child(1){animation-delay:0s}
+        .stress-dot:nth-child(2){animation-delay:0.3s}
+        .stress-dot:nth-child(3){animation-delay:0.6s}
+        @keyframes dotPop { 0%,100%{opacity:0;transform:scale(0) translateY(0)} 50%{opacity:1;transform:scale(1) translateY(-8px)} }
+
+        /* Card 2 — Girl at mirror */
+        .mirror-girl  { animation: girlSway 4s ease-in-out infinite; transform-origin: 35px 120px; }
+        @keyframes girlSway { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(2deg)} }
+        .reflection   { animation: reflectionFade 4s ease-in-out infinite; }
+        @keyframes reflectionFade { 0%,100%{opacity:0.35} 50%{opacity:0.85} }
+        .mirror-shine { animation: shine 3s ease-in-out infinite; }
+        @keyframes shine { 0%,100%{opacity:0.08} 50%{opacity:0.35} }
+        .girl-hair    { animation: hairFlow 4s ease-in-out infinite; transform-origin: 35px 40px; }
+        @keyframes hairFlow { 0%,100%{transform:skewX(0deg)} 50%{transform:skewX(2deg)} }
+
+        /* Card 3 — Papers person */
+        .paper-person { animation: personBob 3.5s ease-in-out infinite; transform-origin: 70px 130px; }
+        @keyframes personBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+        .paper1 { animation: paperFloat1 3.5s ease-in-out infinite; transform-origin: 60px 90px; }
+        .paper2 { animation: paperFloat2 3.5s ease-in-out infinite 0.5s; transform-origin: 80px 95px; }
+        .paper3 { animation: paperFloat1 3.5s ease-in-out infinite 1s; transform-origin: 55px 100px; }
+        @keyframes paperFloat1 { 0%,100%{transform:rotate(-3deg) translateY(0)} 50%{transform:rotate(2deg) translateY(-4px)} }
+        @keyframes paperFloat2 { 0%,100%{transform:rotate(5deg) translateY(0)} 50%{transform:rotate(-2deg) translateY(-3px)} }
+
+        /* Card 4 — Shadow selves */
+        .main-person { animation: mainStand 4s ease-in-out infinite; transform-origin: 70px 130px; }
+        @keyframes mainStand { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+        .shadow-person { animation: shadowPulse 4s ease-in-out infinite; }
+        .shadow-person:nth-child(2){animation-delay:0.5s}
+        .shadow-person:nth-child(3){animation-delay:1s}
+        .shadow-person:nth-child(4){animation-delay:1.5s}
+        @keyframes shadowPulse { 0%,100%{opacity:0.12;transform:scale(0.95)} 50%{opacity:0.3;transform:scale(1)} }
+
+        /* Card 5 — Learn / open book with floating knowledge particles */
+        .book-cover { animation: bookBreath 4s ease-in-out infinite; transform-origin: 70px 90px; }
+        @keyframes bookBreath { 0%,100%{transform:scale(1) rotate(0deg)} 50%{transform:scale(1.04) rotate(-1deg)} }
+        .book-page-l { animation: pageFlipL 4s ease-in-out infinite; transform-origin: 70px 80px; }
+        @keyframes pageFlipL { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(5deg)} }
+        .book-page-r { animation: pageFlipR 4s ease-in-out infinite 0.5s; transform-origin: 70px 80px; }
+        @keyframes pageFlipR { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(-5deg)} }
+        .know-particle { animation: particleRise 3s ease-in-out infinite; }
+        .know-particle:nth-child(1){animation-delay:0s}
+        .know-particle:nth-child(2){animation-delay:0.6s}
+        .know-particle:nth-child(3){animation-delay:1.2s}
+        .know-particle:nth-child(4){animation-delay:1.8s}
+        @keyframes particleRise {
+            0%   { opacity:0; transform: translateY(0) scale(0.5); }
+            40%  { opacity:1; }
+            100% { opacity:0; transform: translateY(-40px) scale(1.2); }
+        }
+        .brain-glow { animation: brainPulse 2.5s ease-in-out infinite; }
+        @keyframes brainPulse { 0%,100%{opacity:0.2} 50%{opacity:0.55} }
+
+        /* Card 6 — Consult a professional */
+        .doc-body  { animation: docNod 4s ease-in-out infinite; transform-origin: 95px 100px; }
+        @keyframes docNod { 0%,100%{transform:rotate(0deg)} 30%{transform:rotate(-3deg)} 70%{transform:rotate(2deg)} }
+        .doc-head  { animation: docNodHead 4s ease-in-out infinite; transform-origin: 95px 52px; }
+        @keyframes docNodHead { 0%,100%{transform:rotate(0deg)} 30%{transform:rotate(-4deg)} 70%{transform:rotate(3deg)} }
+        .pat-body  { animation: patientLean 4s ease-in-out infinite; transform-origin: 40px 100px; }
+        @keyframes patientLean { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(3deg)} }
+        .speech-bubble { animation: bubblePop 4s ease-in-out infinite; transform-origin: 75px 55px; }
+        @keyframes bubblePop { 0%,20%{opacity:0;transform:scale(0.7)} 40%,80%{opacity:1;transform:scale(1)} 100%{opacity:0;transform:scale(0.7)} }
+        .heart-icon { animation: heartBeat 1.5s ease-in-out infinite; transform-origin: 78px 62px; }
+        @keyframes heartBeat { 0%,100%{transform:scale(1)} 50%{transform:scale(1.25)} }
+        .clipboard { animation: clipboardBob 3s ease-in-out infinite; transform-origin: 107px 95px; }
+        @keyframes clipboardBob { 0%,100%{transform:rotate(0deg) translateY(0)} 50%{transform:rotate(4deg) translateY(-3px)} }
+    </style>
+</head>
+<body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="shapes">
+        <div class="tri tri-1"></div><div class="tri tri-2"></div>
+        <div class="tri tri-3"></div><div class="tri tri-4"></div>
+    </div>
+
+    <div class="page-wrapper">
+        <header>
+            <div class="logo-mark">
+                <div class="logo-line"></div>
+                <span class="logo-text">Psychological Assessment</span>
+                <div class="logo-line"></div>
+            </div>
+            <h1>Mind<em>Well</em></h1>
+            <p>A measured space to understand your inner world. Evidence-based assessments, presented with clarity.</p>
+            <button class="btn-start" onclick="document.querySelector('.cards-grid').scrollIntoView({behavior:'smooth'})">
+                Begin Assessment <span class="btn-arrow">→</span>
+            </button>
+        </header>
+
+        <div class="divider">
+            <div class="divider-line"></div>
+            <span class="divider-text">Select an Assessment</span>
+            <div class="divider-line"></div>
+        </div>
+
+        <div class="cards-grid">
+
+            <!-- CARD 1: Stressed Boy — Mind Check -->
+            <div class="card" onclick="window.location.href='stress-test.html'">
+                <div class="card-img">
+                    <svg viewBox="0 0 140 160" xmlns="http://www.w3.org/2000/svg">
+                        <circle class="stress-dot" cx="58" cy="28" r="4" fill="#2ec4b6"/>
+                        <circle class="stress-dot" cx="70" cy="20" r="5" fill="#7fb5a0"/>
+                        <circle class="stress-dot" cx="82" cy="28" r="4" fill="#2ec4b6"/>
+                        <g class="boy-body">
+                            <rect x="55" y="85" width="30" height="40" rx="8" fill="#1e4a6e"/>
+                            <rect x="57" y="120" width="11" height="28" rx="5" fill="#163a58"/>
+                            <rect x="72" y="120" width="11" height="28" rx="5" fill="#163a58"/>
+                            <ellipse cx="62" cy="148" rx="8" ry="5" fill="#0f2233"/>
+                            <ellipse cx="77" cy="148" rx="8" ry="5" fill="#0f2233"/>
+                        </g>
+                        <g class="boy-arm-l">
+                            <path d="M55 90 Q38 80 42 62" stroke="#1e4a6e" stroke-width="9" stroke-linecap="round" fill="none"/>
+                            <circle cx="42" cy="60" r="7" fill="#f5c5a3"/>
+                        </g>
+                        <g class="boy-arm-r">
+                            <path d="M85 90 Q102 80 98 62" stroke="#1e4a6e" stroke-width="9" stroke-linecap="round" fill="none"/>
+                            <circle cx="98" cy="60" r="7" fill="#f5c5a3"/>
+                        </g>
+                        <g class="boy-head">
+                            <ellipse cx="70" cy="60" rx="22" ry="24" fill="#f5c5a3"/>
+                            <ellipse cx="70" cy="40" rx="22" ry="10" fill="#4a3728"/>
+                            <rect x="48" y="38" width="44" height="14" rx="4" fill="#4a3728"/>
+                            <path d="M60 60 Q63 57 66 60" stroke="#4a3728" stroke-width="2" fill="none" stroke-linecap="round"/>
+                            <path d="M74 60 Q77 57 80 60" stroke="#4a3728" stroke-width="2" fill="none" stroke-linecap="round"/>
+                            <path d="M63 70 Q70 66 77 70" stroke="#c47a5a" stroke-width="2" fill="none" stroke-linecap="round"/>
+                        </g>
+                    </svg>
+                </div>
+                <div class="card-body">
+                    <div class="card-tag">Stress & Mood</div>
+                    <h3>Mind Check</h3>
+                    <p>Evaluate your stress levels, mood patterns, and emotional well-being through validated psychological measures.</p>
+                    <div class="card-footer">
+                        <span class="card-cta">Begin →</span>
+                        <span class="card-num">01</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 2: Girl at Mirror — Personality Test -->
+            <div class="card" onclick="window.location.href='personality-test.html'">
+                <div class="card-img">
+                    <svg viewBox="0 0 140 160" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="82" y="20" width="44" height="100" rx="22" fill="none" stroke="#2ec4b6" stroke-width="3" opacity="0.6"/>
+                        <rect class="mirror-shine" x="86" y="24" width="6" height="30" rx="3" fill="white"/>
+                        <rect x="85" y="23" width="38" height="94" rx="19" fill="rgba(46,196,182,0.06)"/>
+                        <g class="reflection">
+                            <ellipse cx="104" cy="55" rx="14" ry="15" fill="#f5c5a3" opacity="0.7"/>
+                            <ellipse cx="104" cy="43" rx="14" ry="7" fill="#7b4f3a" opacity="0.7"/>
+                            <rect x="94" y="70" width="20" height="30" rx="6" fill="#1a5a4a" opacity="0.6"/>
+                            <path d="M90 55 Q92 75 96 80" stroke="#7b4f3a" stroke-width="6" fill="none" opacity="0.6" stroke-linecap="round"/>
+                            <path d="M118 55 Q116 75 112 80" stroke="#7b4f3a" stroke-width="6" fill="none" opacity="0.6" stroke-linecap="round"/>
+                        </g>
+                        <g class="mirror-girl">
+                            <rect x="24" y="78" width="22" height="38" rx="7" fill="#1a5a4a"/>
+                            <path d="M22 110 Q35 125 48 110" fill="#1a5a4a"/>
+                            <rect x="28" y="115" width="8" height="28" rx="4" fill="#163a58"/>
+                            <rect x="38" y="115" width="8" height="28" rx="4" fill="#163a58"/>
+                            <path d="M46 88 Q65 82 80 75" stroke="#1a5a4a" stroke-width="8" stroke-linecap="round" fill="none"/>
+                            <circle cx="82" cy="74" r="6" fill="#f5c5a3"/>
+                            <ellipse cx="35" cy="62" rx="16" ry="17" fill="#f5c5a3"/>
+                            <g class="girl-hair">
+                                <ellipse cx="35" cy="48" rx="16" ry="8" fill="#7b4f3a"/>
+                                <path d="M19 60 Q17 82 22 90" stroke="#7b4f3a" stroke-width="7" fill="none" stroke-linecap="round"/>
+                                <path d="M51 60 Q53 82 48 90" stroke="#7b4f3a" stroke-width="7" fill="none" stroke-linecap="round"/>
+                            </g>
+                            <circle cx="29" cy="63" r="2.5" fill="#4a3728"/>
+                            <circle cx="41" cy="63" r="2.5" fill="#4a3728"/>
+                            <path d="M30 71 Q35 75 40 71" stroke="#c47a5a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                        </g>
+                    </svg>
+                </div>
+                <div class="card-body">
+                    <div class="card-tag">Self Discovery</div>
+                    <h3>Personality Test</h3>
+                    <p>Understand your emotional style, core strengths, and the patterns that define how you engage with the world.</p>
+                    <div class="card-footer">
+                        <span class="card-cta">Begin →</span>
+                        <span class="card-num">02</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 3: Papers Person — My Reports -->
+            <div class="card" onclick="window.location.href='report.html'">
+                <div class="card-img">
+                    <svg viewBox="0 0 140 160" xmlns="http://www.w3.org/2000/svg">
+                        <g class="paper-person">
+                            <rect x="55" y="118" width="11" height="30" rx="5" fill="#163a58"/>
+                            <rect x="72" y="118" width="11" height="30" rx="5" fill="#163a58"/>
+                            <ellipse cx="60" cy="148" rx="8" ry="5" fill="#0f2233"/>
+                            <ellipse cx="77" cy="148" rx="8" ry="5" fill="#0f2233"/>
+                            <rect x="52" y="80" width="34" height="42" rx="9" fill="#2a4a7a"/>
+                            <ellipse cx="69" cy="62" rx="20" ry="21" fill="#f5c5a3"/>
+                            <ellipse cx="69" cy="44" rx="20" ry="9" fill="#4a3728"/>
+                            <rect x="49" y="42" width="40" height="14" rx="4" fill="#4a3728"/>
+                            <circle cx="63" cy="62" r="2.5" fill="#4a3728"/>
+                            <circle cx="75" cy="62" r="2.5" fill="#4a3728"/>
+                            <path d="M63 70 Q69 75 75 70" stroke="#c47a5a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                            <path d="M52 90 Q32 95 28 100" stroke="#2a4a7a" stroke-width="9" stroke-linecap="round" fill="none"/>
+                            <path d="M86 90 Q106 95 110 100" stroke="#2a4a7a" stroke-width="9" stroke-linecap="round" fill="none"/>
+                        </g>
+                        <g class="paper1">
+                            <rect x="12" y="88" width="28" height="36" rx="4" fill="white" opacity="0.9"/>
+                            <line x1="16" y1="96" x2="36" y2="96" stroke="#2ec4b6" stroke-width="1.5"/>
+                            <line x1="16" y1="102" x2="34" y2="102" stroke="#b8b0a0" stroke-width="1"/>
+                            <line x1="16" y1="108" x2="36" y2="108" stroke="#b8b0a0" stroke-width="1"/>
+                            <line x1="16" y1="114" x2="30" y2="114" stroke="#b8b0a0" stroke-width="1"/>
+                        </g>
+                        <g class="paper2">
+                            <rect x="98" y="85" width="28" height="36" rx="4" fill="white" opacity="0.85"/>
+                            <line x1="102" y1="93" x2="122" y2="93" stroke="#2ec4b6" stroke-width="1.5"/>
+                            <line x1="102" y1="99" x2="120" y2="99" stroke="#b8b0a0" stroke-width="1"/>
+                            <line x1="102" y1="105" x2="122" y2="105" stroke="#b8b0a0" stroke-width="1"/>
+                            <line x1="102" y1="111" x2="116" y2="111" stroke="#b8b0a0" stroke-width="1"/>
+                        </g>
+                        <g class="paper3">
+                            <rect x="20" y="82" width="22" height="30" rx="3" fill="white" opacity="0.5" transform="rotate(-15 31 97)"/>
+                        </g>
+                    </svg>
+                </div>
+                <div class="card-body">
+                    <div class="card-tag">Insights</div>
+                    <h3>My Reports</h3>
+                    <p>Review your assessment history and personalised insights to track your mental wellness over time.</p>
+                    <div class="card-footer">
+                        <span class="card-cta">View →</span>
+                        <span class="card-num">03</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 4: Shadow Selves — Disorder Screening -->
+            <div class="card" onclick="window.location.href='disorder.html'">
+                <div class="card-img">
+                    <svg viewBox="0 0 140 160" xmlns="http://www.w3.org/2000/svg">
+                        <g class="shadow-person" transform="translate(5,20) scale(0.65)">
+                            <ellipse cx="70" cy="58" rx="18" ry="19" fill="#2ec4b6"/>
+                            <rect x="55" y="76" width="30" height="36" rx="8" fill="#2ec4b6"/>
+                            <rect x="58" y="108" width="9" height="22" rx="4" fill="#2ec4b6"/>
+                            <rect x="73" y="108" width="9" height="22" rx="4" fill="#2ec4b6"/>
+                        </g>
+                        <g class="shadow-person" transform="translate(22,10) scale(0.78)">
+                            <ellipse cx="70" cy="58" rx="18" ry="19" fill="#2ec4b6"/>
+                            <rect x="55" y="76" width="30" height="36" rx="8" fill="#2ec4b6"/>
+                            <rect x="58" y="108" width="9" height="22" rx="4" fill="#2ec4b6"/>
+                            <rect x="73" y="108" width="9" height="22" rx="4" fill="#2ec4b6"/>
+                        </g>
+                        <g class="shadow-person" transform="translate(52,10) scale(0.78)">
+                            <ellipse cx="70" cy="58" rx="18" ry="19" fill="#2ec4b6"/>
+                            <rect x="55" y="76" width="30" height="36" rx="8" fill="#2ec4b6"/>
+                            <rect x="58" y="108" width="9" height="22" rx="4" fill="#2ec4b6"/>
+                            <rect x="73" y="108" width="9" height="22" rx="4" fill="#2ec4b6"/>
+                        </g>
+                        <g class="shadow-person" transform="translate(68,20) scale(0.65)">
+                            <ellipse cx="70" cy="58" rx="18" ry="19" fill="#2ec4b6"/>
+                            <rect x="55" y="76" width="30" height="36" rx="8" fill="#2ec4b6"/>
+                            <rect x="58" y="108" width="9" height="22" rx="4" fill="#2ec4b6"/>
+                            <rect x="73" y="108" width="9" height="22" rx="4" fill="#2ec4b6"/>
+                        </g>
+                        <g class="main-person">
+                            <rect x="56" y="120" width="11" height="30" rx="5" fill="#163a58"/>
+                            <rect x="73" y="120" width="11" height="30" rx="5" fill="#163a58"/>
+                            <ellipse cx="61" cy="150" rx="8" ry="5" fill="#0f2233"/>
+                            <ellipse cx="78" cy="150" rx="8" ry="5" fill="#0f2233"/>
+                            <rect x="53" y="82" width="34" height="42" rx="9" fill="#1e4a6e"/>
+                            <path d="M53 92 Q38 98 35 105" stroke="#1e4a6e" stroke-width="9" stroke-linecap="round" fill="none"/>
+                            <path d="M87 92 Q102 98 105 105" stroke="#1e4a6e" stroke-width="9" stroke-linecap="round" fill="none"/>
+                            <circle cx="33" cy="107" r="6" fill="#f5c5a3"/>
+                            <circle cx="107" cy="107" r="6" fill="#f5c5a3"/>
+                            <ellipse cx="70" cy="64" rx="20" ry="21" fill="#f5c5a3"/>
+                            <ellipse cx="70" cy="46" rx="20" ry="9" fill="#2a1a0a"/>
+                            <rect x="50" y="44" width="40" height="14" rx="4" fill="#2a1a0a"/>
+                            <circle cx="63" cy="64" r="3" fill="#4a3728"/>
+                            <circle cx="77" cy="64" r="3" fill="#4a3728"/>
+                            <circle cx="64" cy="63" r="1" fill="white"/>
+                            <circle cx="78" cy="63" r="1" fill="white"/>
+                            <path d="M59 56 Q63 53 67 56" stroke="#4a3728" stroke-width="2" fill="none" stroke-linecap="round"/>
+                            <path d="M73 56 Q77 53 81 56" stroke="#4a3728" stroke-width="2" fill="none" stroke-linecap="round"/>
+                            <path d="M63 74 Q70 70 77 74" stroke="#c47a5a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                        </g>
+                    </svg>
+                </div>
+                <div class="card-body">
+                    <div class="card-tag">Screening</div>
+                    <h3>Disorder Screening</h3>
+                    <p>A structured clinical screening to identify potential concerns and guide you toward appropriate support.</p>
+                    <div class="card-footer">
+                        <span class="card-cta">Begin →</span>
+                        <span class="card-num">04</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 5: Learn / Awareness — Open Book + Knowledge Particles -->
+            <div class="card card-learn" onclick="window.location.href='learn.html'">
+                <div class="card-img">
+                    <svg viewBox="0 0 140 160" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Knowledge particles rising from book -->
+                        <circle class="know-particle" cx="52" cy="60" r="4" fill="#7fb5a0"/>
+                        <text class="know-particle" x="62" y="52" font-size="10" fill="#2ec4b6" font-family="serif">?</text>
+                        <circle class="know-particle" cx="88" cy="55" r="3" fill="#7fb5a0"/>
+                        <text class="know-particle" x="75" y="46" font-size="9" fill="#2ec4b6" font-family="serif">!</text>
+
+                        <!-- Brain glow behind book -->
+                        <ellipse class="brain-glow" cx="70" cy="95" rx="36" ry="28" fill="#7fb5a0"/>
+
+                        <!-- Open book -->
+                        <g class="book-cover">
+                            <!-- Book spine -->
+                            <rect x="66" y="75" width="8" height="55" rx="2" fill="#1a3a28"/>
+                            <!-- Left page -->
+                            <g class="book-page-l">
+                                <path d="M70 78 Q42 82 38 125 L70 125 Z" fill="#f5f2ee"/>
+                                <line x1="46" y1="95" x2="66" y2="93" stroke="#b8b0a0" stroke-width="1"/>
+                                <line x1="44" y1="103" x2="66" y2="101" stroke="#b8b0a0" stroke-width="1"/>
+                                <line x1="44" y1="111" x2="66" y2="109" stroke="#b8b0a0" stroke-width="1"/>
+                                <line x1="46" y1="119" x2="66" y2="117" stroke="#7fb5a0" stroke-width="1.5"/>
+                            </g>
+                            <!-- Right page -->
+                            <g class="book-page-r">
+                                <path d="M70 78 Q98 82 102 125 L70 125 Z" fill="#eef5f2"/>
+                                <line x1="74" y1="93" x2="94" y2="95" stroke="#b8b0a0" stroke-width="1"/>
+                                <line x1="74" y1="101" x2="96" y2="103" stroke="#b8b0a0" stroke-width="1"/>
+                                <line x1="74" y1="109" x2="96" y2="111" stroke="#b8b0a0" stroke-width="1"/>
+                                <line x1="74" y1="117" x2="94" y2="119" stroke="#7fb5a0" stroke-width="1.5"/>
+                            </g>
+                            <!-- Book cover bottom -->
+                            <path d="M36 125 Q70 130 104 125 L104 130 Q70 135 36 130 Z" fill="#1a3a28"/>
+                        </g>
+
+                        <!-- Small lightbulb above -->
+                        <ellipse cx="70" cy="45" rx="10" ry="12" fill="#f0c070" opacity="0.85"/>
+                        <rect x="66" y="55" width="8" height="5" rx="2" fill="#c8a050"/>
+                        <line x1="70" y1="30" x2="70" y2="22" stroke="#f0c070" stroke-width="2" opacity="0.6"/>
+                        <line x1="58" y1="34" x2="53" y2="28" stroke="#f0c070" stroke-width="2" opacity="0.6"/>
+                        <line x1="82" y1="34" x2="87" y2="28" stroke="#f0c070" stroke-width="2" opacity="0.6"/>
+                    </svg>
+                </div>
+                <div class="card-body">
+                    <div class="card-tag">Awareness</div>
+                    <h3>Learn & Awareness</h3>
+                    <p>Explore evidence-based information about mental health disorders, symptoms, and pathways to understanding yourself better.</p>
+                    <div class="card-footer">
+                        <span class="card-cta">Explore →</span>
+                        <span class="card-num">05</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 6: Consult a Professional -->
+            <div class="card card-consult" onclick="window.location.href='consult.html'">
+                <div class="card-img">
+                    <svg viewBox="0 0 140 160" xmlns="http://www.w3.org/2000/svg">
+
+                        <!-- Clipboard held by doctor -->
+                        <g class="clipboard">
+                            <rect x="95" y="78" width="26" height="34" rx="4" fill="white" opacity="0.9"/>
+                            <rect x="103" y="72" width="10" height="8" rx="3" fill="#c8a050"/>
+                            <line x1="99" y1="89" x2="117" y2="89" stroke="#f0c070" stroke-width="1.5"/>
+                            <line x1="99" y1="96" x2="115" y2="96" stroke="#b8b0a0" stroke-width="1"/>
+                            <line x1="99" y1="103" x2="117" y2="103" stroke="#b8b0a0" stroke-width="1"/>
+                        </g>
+
+                        <!-- Doctor (right) -->
+                        <g class="doc-body">
+                            <rect x="80" y="85" width="28" height="42" rx="8" fill="#1a3a5a"/>
+                            <!-- White coat overlay -->
+                            <rect x="80" y="85" width="12" height="42" rx="0" fill="rgba(255,255,255,0.12)"/>
+                            <rect x="84" y="90" width="4" height="18" rx="2" fill="#f0c070" opacity="0.5"/>
+                            <!-- Legs -->
+                            <rect x="83" y="123" width="9" height="25" rx="4" fill="#163a58"/>
+                            <rect x="96" y="123" width="9" height="25" rx="4" fill="#163a58"/>
+                            <ellipse cx="87" cy="148" rx="7" ry="4" fill="#0f2233"/>
+                            <ellipse cx="100" cy="148" rx="7" ry="4" fill="#0f2233"/>
+                            <!-- Arm extended toward patient -->
+                            <path d="M80 95 Q62 100 55 108" stroke="#1a3a5a" stroke-width="9" stroke-linecap="round" fill="none"/>
+                            <circle cx="53" cy="109" r="6" fill="#f5c5a3"/>
+                        </g>
+                        <g class="doc-head">
+                            <ellipse cx="94" cy="65" rx="18" ry="19" fill="#f5c5a3"/>
+                            <!-- Doctor hair -->
+                            <ellipse cx="94" cy="49" rx="18" ry="8" fill="#2a1a0a"/>
+                            <rect x="76" y="47" width="36" height="12" rx="4" fill="#2a1a0a"/>
+                            <!-- Glasses -->
+                            <circle cx="88" cy="65" r="6" fill="none" stroke="#4a3728" stroke-width="1.5"/>
+                            <circle cx="100" cy="65" r="6" fill="none" stroke="#4a3728" stroke-width="1.5"/>
+                            <line x1="94" y1="65" x2="94" y2="65" stroke="#4a3728" stroke-width="1.5"/>
+                            <line x1="82" y1="65" x2="78" y2="63" stroke="#4a3728" stroke-width="1.5"/>
+                            <line x1="106" y1="65" x2="110" y2="63" stroke="#4a3728" stroke-width="1.5"/>
+                            <!-- Warm smile -->
+                            <path d="M87 74 Q94 80 101 74" stroke="#c47a5a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                        </g>
+
+                        <!-- Speech bubble with heart -->
+                        <g class="speech-bubble">
+                            <rect x="50" y="48" width="38" height="24" rx="8" fill="white" opacity="0.92"/>
+                            <path d="M58 72 L55 80 L65 72" fill="white" opacity="0.92"/>
+                            <!-- Heart inside bubble -->
+                            <g class="heart-icon">
+                                <path d="M69 57 C69 54 65 52 63 55 C61 52 57 54 57 57 C57 61 63 66 63 66 C63 66 69 61 69 57Z" fill="#e06060" transform="scale(0.75) translate(12, 8)"/>
+                            </g>
+                            <path d="M76 60 Q79 56 82 60" stroke="#7fb5a0" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                        </g>
+
+                        <!-- Patient (left) -->
+                        <g class="pat-body">
+                            <rect x="20" y="90" width="24" height="38" rx="7" fill="#2a4a3a"/>
+                            <rect x="22" y="124" width="8" height="24" rx="4" fill="#163a28"/>
+                            <rect x="34" y="124" width="8" height="24" rx="4" fill="#163a28"/>
+                            <ellipse cx="26" cy="148" rx="7" ry="4" fill="#0f2233"/>
+                            <ellipse cx="38" cy="148" rx="7" ry="4" fill="#0f2233"/>
+                            <!-- Patient arm reaching toward doctor -->
+                            <path d="M44 98 Q58 103 53 109" stroke="#2a4a3a" stroke-width="8" stroke-linecap="round" fill="none"/>
+                            <!-- Patient head -->
+                            <ellipse cx="32" cy="72" rx="16" ry="17" fill="#f5c5a3"/>
+                            <ellipse cx="32" cy="58" rx="16" ry="7" fill="#4a3728"/>
+                            <rect x="16" y="56" width="32" height="12" rx="4" fill="#4a3728"/>
+                            <circle cx="26" cy="72" r="2.5" fill="#4a3728"/>
+                            <circle cx="38" cy="72" r="2.5" fill="#4a3728"/>
+                            <!-- Hopeful expression -->
+                            <path d="M27 80 Q32 85 37 80" stroke="#c47a5a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                        </g>
+                    </svg>
+                </div>
+                <div class="card-body">
+                    <div class="card-tag">Professional Help</div>
+                    <h3>Consult a Professional</h3>
+                    <p>Connect with licensed mental health professionals. Find the right therapist, counsellor, or psychiatrist for your needs.</p>
+                    <div class="card-footer">
+                        <span class="card-cta">Find Help →</span>
+                        <span class="card-num">06</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <footer>
+            <div class="footer-line"></div>
+            <span>Crafted with care for mental well-being</span>
+            <div class="footer-line"></div>
+        </footer>
+    </div>
+</body>
+</html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindWell — Learn & Awareness</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #0d1b2a;
+            --teal: #2ec4b6;
+            --sage: #7fb5a0;
+            --cream: #e8e0d0;
+            --cream-dim: #b8b0a0;
+            --white: #f5f2ee;
+            --card-bg: #162235;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; min-height: 100vh; background-color: var(--navy); color: var(--white); overflow-x: hidden; position: relative; }
+        body::before { content: ''; position: fixed; inset: 0; background-image: linear-gradient(rgba(46,196,182,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(46,196,182,0.03) 1px, transparent 1px); background-size: 60px 60px; z-index: 0; pointer-events: none; }
+        .orb { position: fixed; border-radius: 50%; filter: blur(120px); z-index: 0; pointer-events: none; }
+        .orb-1 { width: 500px; height: 500px; background: rgba(46,196,182,0.07); top: -150px; right: -80px; animation: orbDrift 12s ease-in-out infinite alternate; }
+        .orb-2 { width: 350px; height: 350px; background: rgba(127,181,160,0.06); bottom: -80px; left: -80px; animation: orbDrift 15s ease-in-out infinite alternate-reverse; }
+        @keyframes orbDrift { 0%{transform:translate(0,0)} 100%{transform:translate(30px,40px)} }
+        .shapes { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+        .tri { position: absolute; width: 0; height: 0; animation: triFloat 14s ease-in-out infinite; }
+        .tri-1 { border-left: 30px solid transparent; border-right: 30px solid transparent; border-bottom: 52px solid var(--teal); top: 8%; left: 4%; opacity: 0.05; }
+        .tri-2 { border-left: 20px solid transparent; border-right: 20px solid transparent; border-bottom: 36px solid var(--sage); top: 70%; left: 92%; animation-delay: 3s; opacity: 0.06; }
+        @keyframes triFloat { 0%,100%{transform:translateY(0) rotate(0deg)} 50%{transform:translateY(-20px) rotate(8deg)} }
+
+        .page-wrapper { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; padding: 60px 20px 60px; }
+
+        .back-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; color: var(--teal); font-size: 0.78rem; letter-spacing: 2px; text-transform: uppercase; text-decoration: none; margin-bottom: 40px; opacity: 0.7; transition: opacity 0.3s ease, gap 0.3s ease; }
+        .back-link:hover { opacity: 1; gap: 12px; }
+
+        header { text-align: center; margin-bottom: 56px; animation: riseUp 0.9s cubic-bezier(0.16,1,0.3,1) both; }
+        @keyframes riseUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+        .logo-mark { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+        .logo-line { width: 28px; height: 1px; background: var(--teal); opacity: 0.5; }
+        .logo-text { font-size: 0.65rem; letter-spacing: 4px; text-transform: uppercase; color: var(--teal); opacity: 0.8; }
+        header h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.4rem,5vw,3.8rem); font-weight: 300; color: var(--white); line-height: 1.1; margin-bottom: 14px; letter-spacing: -0.5px; }
+        header h1 em { font-style: italic; color: var(--teal); }
+        header p { font-size: 0.9rem; color: var(--cream-dim); max-width: 520px; line-height: 1.8; margin: 0 auto; font-weight: 300; }
+
+        /* Filter tabs */
+        .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 40px; animation: riseUp 0.9s ease both 0.2s; }
+        .filter-btn { padding: 8px 20px; border: 1px solid rgba(46,196,182,0.2); border-radius: 20px; background: transparent; color: var(--cream-dim); font-family: 'Inter', sans-serif; font-size: 0.75rem; letter-spacing: 1px; cursor: pointer; transition: all 0.25s ease; }
+        .filter-btn:hover, .filter-btn.active { background: rgba(46,196,182,0.1); border-color: var(--teal); color: var(--teal); }
+
+        /* Disorder cards grid */
+        .disorders-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; width: 100%; max-width: 900px; }
+
+        .disorder-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(46,196,182,0.07);
+            border-radius: 16px; padding: 30px 28px;
+            position: relative; overflow: hidden;
+            opacity: 0; animation: riseUp 0.7s ease forwards;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+            cursor: default;
+        }
+        .disorder-card:hover { border-color: rgba(46,196,182,0.2); box-shadow: 0 16px 48px rgba(0,0,0,0.35); transform: translateY(-4px); }
+        .disorder-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; border-radius: 16px 16px 0 0; }
+
+        .disorder-card.anxiety::before    { background: linear-gradient(90deg, transparent, #2ec4b6, transparent); }
+        .disorder-card.depression::before { background: linear-gradient(90deg, transparent, #7fb5a0, transparent); }
+        .disorder-card.ocd::before        { background: linear-gradient(90deg, transparent, #f0c070, transparent); }
+        .disorder-card.ptsd::before       { background: linear-gradient(90deg, transparent, #c07090, transparent); }
+        .disorder-card.bipolar::before    { background: linear-gradient(90deg, transparent, #90a0e0, transparent); }
+        .disorder-card.adhd::before       { background: linear-gradient(90deg, transparent, #e09060, transparent); }
+
+        .disorder-card:nth-child(1){animation-delay:0.1s}
+        .disorder-card:nth-child(2){animation-delay:0.18s}
+        .disorder-card:nth-child(3){animation-delay:0.26s}
+        .disorder-card:nth-child(4){animation-delay:0.34s}
+        .disorder-card:nth-child(5){animation-delay:0.42s}
+        .disorder-card:nth-child(6){animation-delay:0.50s}
+
+        .dc-icon { font-size: 2.2rem; margin-bottom: 14px; display: block; }
+        .dc-tag { font-size: 0.6rem; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 8px; }
+        .anxiety .dc-tag    { color: #2ec4b6; opacity: 0.7; }
+        .depression .dc-tag { color: #7fb5a0; opacity: 0.7; }
+        .ocd .dc-tag        { color: #f0c070; opacity: 0.7; }
+        .ptsd .dc-tag       { color: #c07090; opacity: 0.7; }
+        .bipolar .dc-tag    { color: #90a0e0; opacity: 0.7; }
+        .adhd .dc-tag       { color: #e09060; opacity: 0.7; }
+
+        .dc-title { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 400; color: var(--white); margin-bottom: 12px; }
+        .dc-desc { font-size: 0.82rem; color: rgba(184,176,160,0.65); line-height: 1.75; font-weight: 300; margin-bottom: 16px; }
+
+        .dc-symptoms-title { font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase; color: var(--teal); opacity: 0.5; margin-bottom: 8px; }
+        .dc-symptoms { list-style: none; }
+        .dc-symptoms li { font-size: 0.78rem; color: rgba(184,176,160,0.55); padding: 4px 0; padding-left: 14px; position: relative; line-height: 1.5; }
+        .dc-symptoms li::before { content: '–'; position: absolute; left: 0; color: var(--teal); opacity: 0.4; }
+
+        .dc-note { margin-top: 16px; padding: 12px 14px; background: rgba(46,196,182,0.05); border-left: 2px solid rgba(46,196,182,0.2); border-radius: 0 8px 8px 0; font-size: 0.75rem; color: rgba(184,176,160,0.5); line-height: 1.6; font-style: italic; }
+
+        .back-bottom { margin-top: 50px; text-align: center; }
+        .back-bottom a { color: rgba(46,196,182,0.4); font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase; text-decoration: none; transition: color 0.3s ease; }
+        .back-bottom a:hover { color: var(--teal); }
+
+        @media (max-width: 640px) { .disorders-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="shapes"><div class="tri tri-1"></div><div class="tri tri-2"></div></div>
+
+    <div class="page-wrapper">
+        <a href="index.html" class="back-link">← Back to MindWell</a>
+
+        <header>
+            <div class="logo-mark">
+                <div class="logo-line"></div>
+                <span class="logo-text">Awareness</span>
+                <div class="logo-line"></div>
+            </div>
+            <h1>Learn & <em>Awareness</em></h1>
+            <p>Understanding mental health is the first step toward healing. Explore evidence-informed information about common psychological disorders — written with care, not clinical coldness.</p>
+        </header>
+
+        <div class="disorders-grid">
+
+            <!-- Anxiety -->
+            <div class="disorder-card anxiety">
+                <span class="dc-icon">🌊</span>
+                <div class="dc-tag">Mood Disorder</div>
+                <div class="dc-title">Anxiety Disorder</div>
+                <div class="dc-desc">Anxiety is more than just worry — it is a persistent, overwhelming sense of fear or dread that interferes with daily life. It is one of the most common mental health conditions in the world, affecting people of all ages.</div>
+                <div class="dc-symptoms-title">Common Symptoms</div>
+                <ul class="dc-symptoms">
+                    <li>Excessive, uncontrollable worry about everyday events</li>
+                    <li>Restlessness, feeling on edge or keyed up</li>
+                    <li>Physical symptoms: rapid heartbeat, sweating, trembling</li>
+                    <li>Difficulty concentrating or mind going blank</li>
+                    <li>Avoiding situations that trigger anxiety</li>
+                    <li>Trouble sleeping due to racing thoughts</li>
+                </ul>
+                <div class="dc-note">Anxiety disorders are highly treatable. Therapy, particularly Cognitive Behavioural Therapy (CBT), and in some cases medication, can significantly reduce symptoms.</div>
+            </div>
+
+            <!-- Depression -->
+            <div class="disorder-card depression">
+                <span class="dc-icon">🌧️</span>
+                <div class="dc-tag">Mood Disorder</div>
+                <div class="dc-title">Depression</div>
+                <div class="dc-desc">Depression is not simply sadness — it is a pervasive low mood that affects how you think, feel, and function. It can make even small tasks feel impossible and rob you of pleasure in things you once loved.</div>
+                <div class="dc-symptoms-title">Common Symptoms</div>
+                <ul class="dc-symptoms">
+                    <li>Persistent sadness, emptiness, or hopelessness</li>
+                    <li>Loss of interest in activities once enjoyed</li>
+                    <li>Fatigue and lack of energy, even after rest</li>
+                    <li>Changes in appetite or weight</li>
+                    <li>Feelings of worthlessness or excessive guilt</li>
+                    <li>Difficulty thinking, concentrating, or making decisions</li>
+                </ul>
+                <div class="dc-note">Depression is one of the most treatable mental health conditions. With the right support — therapy, medication, or both — most people see significant improvement.</div>
+            </div>
+
+            <!-- OCD -->
+            <div class="disorder-card ocd">
+                <span class="dc-icon">🔁</span>
+                <div class="dc-tag">Obsessive Disorder</div>
+                <div class="dc-title">OCD</div>
+                <div class="dc-desc">Obsessive-Compulsive Disorder involves recurring, unwanted thoughts (obsessions) and repetitive behaviours (compulsions) performed to reduce anxiety. OCD is often misunderstood and far more distressing than it appears from the outside.</div>
+                <div class="dc-symptoms-title">Common Symptoms</div>
+                <ul class="dc-symptoms">
+                    <li>Intrusive, unwanted thoughts or images</li>
+                    <li>Repetitive behaviours: checking, counting, cleaning</li>
+                    <li>Feeling driven to perform rituals to prevent harm</li>
+                    <li>Significant distress when rituals are interrupted</li>
+                    <li>Hours spent each day on obsessions or compulsions</li>
+                    <li>Awareness that the behaviours are excessive, but inability to stop</li>
+                </ul>
+                <div class="dc-note">Exposure and Response Prevention (ERP), a type of CBT, is the gold-standard treatment for OCD and has a strong evidence base.</div>
+            </div>
+
+            <!-- PTSD -->
+            <div class="disorder-card ptsd">
+                <span class="dc-icon">⚡</span>
+                <div class="dc-tag">Trauma Disorder</div>
+                <div class="dc-title">PTSD</div>
+                <div class="dc-desc">Post-Traumatic Stress Disorder develops after experiencing or witnessing a traumatic event. It is the mind's way of trying to process something overwhelming — and it deserves compassion, not judgment.</div>
+                <div class="dc-symptoms-title">Common Symptoms</div>
+                <ul class="dc-symptoms">
+                    <li>Flashbacks or intrusive memories of the trauma</li>
+                    <li>Nightmares and sleep disturbances</li>
+                    <li>Emotional numbness or feeling detached</li>
+                    <li>Hypervigilance — always feeling on alert</li>
+                    <li>Avoiding reminders of the traumatic event</li>
+                    <li>Negative changes in mood and thinking patterns</li>
+                </ul>
+                <div class="dc-note">PTSD is treatable. Trauma-focused therapies like EMDR and trauma-focused CBT have helped millions of people process and recover from traumatic experiences.</div>
+            </div>
+
+            <!-- Bipolar -->
+            <div class="disorder-card bipolar">
+                <span class="dc-icon">🌗</span>
+                <div class="dc-tag">Mood Disorder</div>
+                <div class="dc-title">Bipolar Disorder</div>
+                <div class="dc-desc">Bipolar disorder involves extreme shifts in mood, energy, and activity — from periods of intense highs (mania or hypomania) to deep lows (depression). These episodes can last days to months and affect every area of life.</div>
+                <div class="dc-symptoms-title">Common Symptoms</div>
+                <ul class="dc-symptoms">
+                    <li>Manic episodes: elevated mood, reduced need for sleep, impulsivity</li>
+                    <li>Depressive episodes: deep sadness, hopelessness, fatigue</li>
+                    <li>Racing thoughts and rapid speech during mania</li>
+                    <li>Risky or reckless behaviour during manic phases</li>
+                    <li>Difficulty maintaining relationships and responsibilities</li>
+                    <li>Unpredictable shifts in energy and motivation</li>
+                </ul>
+                <div class="dc-note">With consistent treatment — usually a combination of medication and therapy — people with bipolar disorder lead full, meaningful lives.</div>
+            </div>
+
+            <!-- ADHD -->
+            <div class="disorder-card adhd">
+                <span class="dc-icon">⚡</span>
+                <div class="dc-tag">Neurodevelopmental</div>
+                <div class="dc-title">ADHD</div>
+                <div class="dc-desc">Attention-Deficit/Hyperactivity Disorder affects focus, impulse control, and activity levels. It is not a lack of intelligence or willpower — it is a difference in how the brain regulates attention and behaviour, present since childhood.</div>
+                <div class="dc-symptoms-title">Common Symptoms</div>
+                <ul class="dc-symptoms">
+                    <li>Difficulty sustaining attention on tasks or conversations</li>
+                    <li>Frequently losing items or forgetting daily activities</li>
+                    <li>Impulsive decisions without thinking through consequences</li>
+                    <li>Hyperactivity: fidgeting, difficulty sitting still</li>
+                    <li>Difficulty organising tasks or managing time</li>
+                    <li>Often starting many things but finishing few</li>
+                </ul>
+                <div class="dc-note">ADHD responds well to a combination of behavioural strategies, coaching, and in many cases medication. Early diagnosis makes a significant difference.</div>
+            </div>
+
+        </div>
+
+        <div class="back-bottom">
+            <a href="index.html">← Return to MindWell Home</a>
+        </div>
+    </div>
+</body>
+</html>

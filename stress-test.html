@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindWell — Stress Level Test</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #0d1b2a;
+            --teal: #2ec4b6;
+            --sage: #7fb5a0;
+            --cream: #e8e0d0;
+            --cream-dim: #b8b0a0;
+            --white: #f5f2ee;
+            --card-bg: #162235;
+            --never: #2ec4b6;
+            --sometimes: #f0c070;
+            --often: #e06060;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background-color: var(--navy);
+            color: var(--white);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            background-image:
+                linear-gradient(rgba(46,196,182,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(46,196,182,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: 0; pointer-events: none;
+        }
+
+        .orb { position: fixed; border-radius: 50%; filter: blur(120px); z-index: 0; pointer-events: none; }
+        .orb-1 { width: 500px; height: 500px; background: rgba(46,196,182,0.07); top: -150px; right: -80px; animation: orbDrift 12s ease-in-out infinite alternate; }
+        .orb-2 { width: 350px; height: 350px; background: rgba(224,96,96,0.04); bottom: -80px; left: -80px; animation: orbDrift 15s ease-in-out infinite alternate-reverse; }
+        @keyframes orbDrift { 0%{transform:translate(0,0)} 100%{transform:translate(30px,40px)} }
+
+        .shapes { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+        .tri { position: absolute; width: 0; height: 0; animation: triFloat 14s ease-in-out infinite; }
+        .tri-1 { border-left: 30px solid transparent; border-right: 30px solid transparent; border-bottom: 52px solid var(--teal); top: 8%; left: 4%; opacity: 0.05; }
+        .tri-2 { border-left: 20px solid transparent; border-right: 20px solid transparent; border-bottom: 36px solid var(--sage); top: 60%; left: 92%; animation-delay: 3s; opacity: 0.06; }
+        .tri-3 { border-left: 40px solid transparent; border-right: 40px solid transparent; border-bottom: 70px solid var(--teal); top: 80%; left: 5%; animation-delay: 6s; opacity: 0.03; }
+        @keyframes triFloat { 0%,100%{transform:translateY(0) rotate(0deg)} 50%{transform:translateY(-20px) rotate(8deg)} }
+
+        .page-wrapper {
+            position: relative; z-index: 1;
+            display: flex; flex-direction: column; align-items: center;
+            padding: 60px 20px 60px;
+        }
+
+        .back-link {
+            align-self: flex-start;
+            display: inline-flex; align-items: center; gap: 8px;
+            color: var(--teal); font-size: 0.78rem;
+            letter-spacing: 2px; text-transform: uppercase;
+            text-decoration: none; margin-bottom: 40px;
+            opacity: 0.7; transition: opacity 0.3s ease, gap 0.3s ease;
+        }
+        .back-link:hover { opacity: 1; gap: 12px; }
+
+        header {
+            text-align: center; margin-bottom: 50px;
+            animation: riseUp 0.9s cubic-bezier(0.16,1,0.3,1) both;
+        }
+        @keyframes riseUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+
+        .logo-mark { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+        .logo-line { width: 28px; height: 1px; background: var(--teal); opacity: 0.5; }
+        .logo-text { font-size: 0.65rem; letter-spacing: 4px; text-transform: uppercase; color: var(--teal); opacity: 0.8; }
+
+        header h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2.4rem, 5vw, 3.8rem);
+            font-weight: 300; color: var(--white);
+            line-height: 1.1; margin-bottom: 14px; letter-spacing: -0.5px;
+        }
+        header h1 em { font-style: italic; color: var(--teal); }
+        header p { font-size: 0.9rem; color: var(--cream-dim); max-width: 480px; line-height: 1.8; margin: 0 auto; font-weight: 300; }
+
+        /* Progress */
+        .progress-wrap { width: 100%; max-width: 700px; margin-bottom: 36px; animation: riseUp 0.9s ease both 0.2s; }
+        .progress-label { display: flex; justify-content: space-between; font-size: 0.68rem; letter-spacing: 2px; text-transform: uppercase; color: rgba(46,196,182,0.5); margin-bottom: 8px; }
+        .progress-track { width: 100%; height: 2px; background: rgba(46,196,182,0.1); border-radius: 2px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--teal); border-radius: 2px; width: 0%; transition: width 0.5s ease; }
+
+        /* Questions */
+        .questions-wrap { width: 100%; max-width: 700px; }
+
+        .question {
+            background: var(--card-bg);
+            border: 1px solid rgba(46,196,182,0.07);
+            border-radius: 16px;
+            padding: 26px 28px;
+            margin-bottom: 16px;
+            opacity: 0;
+            animation: cardReveal 0.6s cubic-bezier(0.16,1,0.3,1) forwards;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            position: relative; overflow: hidden;
+        }
+        .question.answered { border-color: rgba(46,196,182,0.18); }
+        .question::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--teal), transparent);
+            opacity: 0; transition: opacity 0.3s ease;
+        }
+        .question.answered::before { opacity: 1; }
+
+        .question:nth-child(1)  { animation-delay: 0.08s; }
+        .question:nth-child(2)  { animation-delay: 0.16s; }
+        .question:nth-child(3)  { animation-delay: 0.24s; }
+        .question:nth-child(4)  { animation-delay: 0.32s; }
+        .question:nth-child(5)  { animation-delay: 0.40s; }
+        .question:nth-child(6)  { animation-delay: 0.48s; }
+        .question:nth-child(7)  { animation-delay: 0.56s; }
+        .question:nth-child(8)  { animation-delay: 0.64s; }
+        .question:nth-child(9)  { animation-delay: 0.72s; }
+        .question:nth-child(10) { animation-delay: 0.80s; }
+
+        @keyframes cardReveal { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+
+        .q-number { font-size: 0.62rem; letter-spacing: 3px; text-transform: uppercase; color: var(--teal); opacity: 0.6; margin-bottom: 10px; }
+        .question p { font-size: 0.97rem; color: var(--white); font-weight: 400; line-height: 1.6; margin-bottom: 18px; }
+
+        /* Button options: Never / Sometimes / Often */
+        .options { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        .opt-btn {
+            padding: 10px 22px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.03);
+            color: var(--cream-dim);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.82rem; font-weight: 400;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .opt-btn:hover { background: rgba(46,196,182,0.08); border-color: rgba(46,196,182,0.25); color: var(--white); }
+
+        .opt-btn.selected-never    { background: rgba(46,196,182,0.15);  border-color: var(--teal);      color: var(--teal);      }
+        .opt-btn.selected-sometimes{ background: rgba(240,192,112,0.15); border-color: var(--sometimes); color: var(--sometimes); }
+        .opt-btn.selected-often    { background: rgba(224,96,96,0.15);   border-color: var(--often);     color: var(--often);     }
+
+        /* Submit */
+        .submit-wrap { text-align: center; margin-top: 36px; animation: riseUp 0.9s ease both 0.9s; }
+        .btn-submit {
+            display: inline-flex; align-items: center; gap: 12px;
+            padding: 16px 44px;
+            border: 1px solid rgba(46,196,182,0.4); border-radius: 2px;
+            background: transparent; color: var(--teal);
+            font-family: 'Inter', sans-serif; font-size: 0.82rem;
+            font-weight: 400; letter-spacing: 2.5px; text-transform: uppercase;
+            cursor: pointer; transition: all 0.35s ease;
+            position: relative; overflow: hidden;
+        }
+        .btn-submit::before { content: ''; position: absolute; inset: 0; background: var(--teal); transform: translateX(-100%); transition: transform 0.35s ease; z-index: -1; }
+        .btn-submit:hover { color: var(--navy); }
+        .btn-submit:hover::before { transform: translateX(0); }
+        .btn-arrow { transition: transform 0.3s ease; }
+        .btn-submit:hover .btn-arrow { transform: translateX(5px); }
+
+        /* Result */
+        #result {
+            display: none;
+            width: 100%; max-width: 700px;
+            margin-top: 32px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 36px 32px;
+            text-align: center;
+            animation: riseUp 0.8s ease both;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            position: relative; overflow: hidden;
+        }
+        #result::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+        }
+        #result.low::before    { background: linear-gradient(90deg, transparent, var(--teal), transparent); border: 1px solid rgba(46,196,182,0.2); }
+        #result.moderate::before { background: linear-gradient(90deg, transparent, var(--sometimes), transparent); border: 1px solid rgba(240,192,112,0.2); }
+        #result.high::before   { background: linear-gradient(90deg, transparent, var(--often), transparent); border: 1px solid rgba(224,96,96,0.2); }
+        #result.low    { border: 1px solid rgba(46,196,182,0.2); }
+        #result.moderate { border: 1px solid rgba(240,192,112,0.2); }
+        #result.high   { border: 1px solid rgba(224,96,96,0.2); }
+
+        .result-tag { font-size: 0.65rem; letter-spacing: 3px; text-transform: uppercase; color: var(--teal); opacity: 0.7; margin-bottom: 12px; }
+        .result-icon { font-size: 2.8rem; margin-bottom: 14px; display: block; }
+        .result-title { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 400; color: var(--white); margin-bottom: 12px; }
+        .result-divider { width: 40px; height: 1px; background: var(--teal); opacity: 0.4; margin: 18px auto; }
+        .result-desc { font-size: 0.88rem; color: var(--cream-dim); line-height: 1.8; font-weight: 300; max-width: 480px; margin: 0 auto; }
+
+        /* Score meter */
+        .score-meter { margin: 22px auto 0; width: 100%; max-width: 400px; }
+        .score-meter-label { display: flex; justify-content: space-between; font-size: 0.65rem; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(184,176,160,0.5); margin-bottom: 8px; }
+        .score-track { width: 100%; height: 6px; background: rgba(255,255,255,0.06); border-radius: 6px; overflow: hidden; }
+        .score-fill { height: 100%; border-radius: 6px; width: 0%; transition: width 1s ease 0.3s; }
+        .score-fill.low      { background: var(--teal); }
+        .score-fill.moderate { background: var(--sometimes); }
+        .score-fill.high     { background: var(--often); }
+
+        .back-bottom { margin-top: 40px; text-align: center; animation: riseUp 0.9s ease both 1s; }
+        .back-bottom a { color: rgba(46,196,182,0.5); font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; text-decoration: none; transition: color 0.3s ease; }
+        .back-bottom a:hover { color: var(--teal); }
+
+        /* Error flash */
+        .error-msg { text-align: center; color: #e06060; font-size: 0.82rem; margin-top: 16px; letter-spacing: 1px; opacity: 0; transition: opacity 0.3s ease; }
+        .error-msg.show { opacity: 1; }
+    </style>
+</head>
+<body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="shapes">
+        <div class="tri tri-1"></div>
+        <div class="tri tri-2"></div>
+        <div class="tri tri-3"></div>
+    </div>
+
+    <div class="page-wrapper">
+
+        <a href="index.html" class="back-link">← Back to MindWell</a>
+
+        <header>
+            <div class="logo-mark">
+                <div class="logo-line"></div>
+                <span class="logo-text">Stress & Mood</span>
+                <div class="logo-line"></div>
+            </div>
+            <h1>Stress <em>Level</em> Test</h1>
+            <p>Answer honestly — there are no right or wrong answers. This assessment helps you understand your current stress and emotional load.</p>
+        </header>
+
+        <div class="progress-wrap">
+            <div class="progress-label">
+                <span>Progress</span>
+                <span id="progressText">0 of 10 answered</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div class="questions-wrap">
+
+            <div class="question" id="qcard-1">
+                <div class="q-number">Question 01</div>
+                <p>I feel overwhelmed by my daily tasks.</p>
+                <div class="options">
+                    <button class="opt-btn" type="button" onclick="selectAnswer(1,1,this,'never')">Never</button>
+                    <button class="opt-btn" type="button" onclick="selectAnswer(1,2,this,'sometimes')">Sometimes</button>
+                    <button class="opt-btn" type="button" onclick="selectAnswer(1,3,this,'often')">Often</button>
+                </div>
+            </div>
+
+            <div class="question" id="qcard-2">
+                <div class="q-number">Question 02</div>
+                <p>I feel tense or anxious for no clear reason.</p>
+                <div class="options">
+                    <button class="opt-btn" type="button" onclick="selectAnswer(2,1,this,'never')">Never</button>
+                    <button class="opt-btn" type="button" onclick="selectAnswer(2,2,this,'sometimes')">Sometimes</button>
+                    <button class="opt-btn" type="button" onclick="selectAnswer(2,3,this,'often')">Often</button>
+                </div>
+            </div>
+
+            <div class="question" id="qcard-3">
+                <div class="q-number">Question 03</div>
+                <p>I find it hard to relax even when I have free time.</p>
+                <div class="options">
+                    <button class="opt-btn" type="button" onclick="selectAnswer(3,1,this,'never')">Never</button>
+                    <button class="opt-btn" type="button" onclick="selectAnswer(3,2,this,'sometimes')">Sometimes</button>
+                    <button class="opt-btn" type="button" onclick="selectAnswer(3,3,this,'often')">Often</button>
+                </div>
+            </div>
+
+            <div class="question" id="qcard-4">
+                <div class="q-number">Question 04</div>
+                <p>I feel mentally exhausted at the end of the day.</p>
+                <div class="options">
+                    <button class="opt-btn" type="button" onclick="selectAnswer(4,1,this,'never')">Never</button>
+                    <button class="opt-btn" type="button" onclick="selectAnswer(4,2,this,'sometimes')">Sometimes</button>
+                    <button class="opt-btn" type="button" onclick="selectAnswer(4,3,this,'often')">Often</button>
+                </div>
+            </div>
+
+            <div class="question" id="qcard-5">
+                <div class="q-number">Question 05</div>
+                <p>I worry about things more than I feel I should.</p>
+                <div class="options">
+                    <button class="opt-btn" type="button" onclick="selectAnswer(5,1,this,'never')">Never</button>
+                    <button class="opt-btn" type="button" onclick="selectAnswer(5,2,this,'sometimes')">Sometimes</button>
+                    <button class="opt-btn" type="button" onclick="selectAnswer(5,3,this,'often')">Often</button>
+                </div>
+            </div>
+
+            <div class="question" id="qcard-6">
+                <div class="q-number">Question 06</div>
+                <p>I feel physically tired even after a full night's rest.</p>
+                <div class="options">
+                    <button class="opt-btn" type="button" onclick="selectAnswer(6,1,this,'never')">Never</button>
+                    <button class="opt-btn" type="button" onclick="selectAnswer(6,2,this,'sometimes')">Sometimes</button>
+                    <button class="opt-btn" type="button" onclick="selectAnswer(6,3,this,'often')">Often</button>
+                </div>
+            </div>
+
+            <div class="question" id="qcard-7">
+                <div class="q-number">Question 07</div>
+                <p>I feel irritated or frustrated easily over small things.</p>
+                <div class="options">
+                    <button class="opt-btn" type="button" onclick="selectAnswer(7,1,this,'never')">Never</button>
+                    <button class="opt-btn" type="button" onclick="selectAnswer(7,2,this,'sometimes')">Sometimes</button>
+                    <button class="opt-btn" type="button" onclick="selectAnswer(7,3,this,'often')">Often</button>
+                </div>
+            </div>
+
+            <div class="question" id="qcard-8">
+                <div class="q-number">Question 08</div>
+                <p>I feel like I need a mental break from everything.</p>
+                <div class="options">
+                    <button class="opt-btn" type="button" onclick="selectAnswer(8,1,this,'never')">Never</button>
+                    <button class="opt-btn" type="button" onclick="selectAnswer(8,2,this,'sometimes')">Sometimes</button>
+                    <button class="opt-btn" type="button" onclick="selectAnswer(8,3,this,'often')">Often</button>
+                </div>
+            </div>
+
+            <div class="question" id="qcard-9">
+                <div class="q-number">Question 09</div>
+                <p>I have trouble concentrating or focusing on tasks.</p>
+                <div class="options">
+                    <button class="opt-btn" type="button" onclick="selectAnswer(9,1,this,'never')">Never</button>
+                    <button class="opt-btn" type="button" onclick="selectAnswer(9,2,this,'sometimes')">Sometimes</button>
+                    <button class="opt-btn" type="button" onclick="selectAnswer(9,3,this,'often')">Often</button>
+                </div>
+            </div>
+
+            <div class="question" id="qcard-10">
+                <div class="q-number">Question 10</div>
+                <p>I feel disconnected from things I used to enjoy.</p>
+                <div class="options">
+                    <button class="opt-btn" type="button" onclick="selectAnswer(10,1,this,'never')">Never</button>
+                    <button class="opt-btn" type="button" onclick="selectAnswer(10,2,this,'sometimes')">Sometimes</button>
+                    <button class="opt-btn" type="button" onclick="selectAnswer(10,3,this,'often')">Often</button>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="error-msg" id="errorMsg">Please answer all questions before continuing.</div>
+
+        <div class="submit-wrap">
+            <button class="btn-submit" type="button" onclick="calculateStress()">
+                See My Result <span class="btn-arrow">→</span>
+            </button>
+        </div>
+
+        <div id="result">
+            <div class="result-tag">Your Stress Level</div>
+            <span class="result-icon" id="resultIcon"></span>
+            <div class="result-title" id="resultTitle"></div>
+            <div class="result-divider"></div>
+            <div class="result-desc" id="resultDesc"></div>
+            <div class="score-meter">
+                <div class="score-meter-label">
+                    <span>Calm</span>
+                    <span id="scoreLabel"></span>
+                    <span>High Stress</span>
+                </div>
+                <div class="score-track">
+                    <div class="score-fill" id="scoreFill"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="back-bottom">
+            <a href="index.html">← Return to MindWell Home</a>
+        </div>
+
+    </div>
+
+    <script>
+        const answers = {};
+        const total = 10;
+
+        function selectAnswer(q, value, btn, type) {
+            answers[q] = value;
+
+            // Highlight selected button, reset siblings
+            const parent = btn.parentElement;
+            parent.querySelectorAll('.opt-btn').forEach(b => {
+                b.classList.remove('selected-never', 'selected-sometimes', 'selected-often');
+            });
+            btn.classList.add('selected-' + type);
+
+            // Mark card as answered
+            document.getElementById('qcard-' + q).classList.add('answered');
+
+            // Update progress
+            const count = Object.keys(answers).length;
+            const pct = (count / total) * 100;
+            document.getElementById('progressFill').style.width = pct + '%';
+            document.getElementById('progressText').textContent = count + ' of ' + total + ' answered';
+
+            // Hide error if showing
+            document.getElementById('errorMsg').classList.remove('show');
+        }
+
+        function calculateStress() {
+            // Validate all answered
+            if (Object.keys(answers).length < total) {
+                const err = document.getElementById('errorMsg');
+                err.classList.add('show');
+                err.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
+            let score = 0;
+            for (let i = 1; i <= total; i++) score += answers[i];
+
+            // Score: 10–30. Low ≤ 16, Moderate ≤ 24, High > 24
+            const resultEl  = document.getElementById('result');
+            const icon      = document.getElementById('resultIcon');
+            const title     = document.getElementById('resultTitle');
+            const desc      = document.getElementById('resultDesc');
+            const scoreFill = document.getElementById('scoreFill');
+            const scoreLabel = document.getElementById('scoreLabel');
+
+            const pct = ((score - 10) / 20) * 100; // map 10–30 to 0–100%
+            scoreLabel.textContent = 'Score: ' + score + ' / 30';
+
+            resultEl.className = '';
+            scoreFill.className = 'score-fill';
+
+            if (score <= 16) {
+                resultEl.classList.add('low');
+                scoreFill.classList.add('low');
+                icon.textContent  = '🌿';
+                title.textContent = 'Low Stress';
+                desc.textContent  = 'You seem to be in a good place right now. Your stress levels are manageable and you appear to be coping well. Keep nurturing the habits that are keeping you grounded — rest, connection, and the small things that bring you peace.';
+            } else if (score <= 24) {
+                resultEl.classList.add('moderate');
+                scoreFill.classList.add('moderate');
+                icon.textContent  = '🌊';
+                title.textContent = 'Moderate Stress';
+                desc.textContent  = 'You are carrying a noticeable amount of stress. It\'s not overwhelming yet, but it\'s worth paying attention to. Try building in moments of rest throughout your day — even five quiet minutes can help. You don\'t have to be at your best every day.';
+            } else {
+                resultEl.classList.add('high');
+                scoreFill.classList.add('high');
+                icon.textContent  = '🔴';
+                title.textContent = 'High Stress';
+                desc.textContent  = 'Your stress levels are quite elevated. Please be gentle with yourself right now — you are carrying more than most people realise. It may be time to pause, reach out to someone you trust, or consider speaking with a professional. You deserve support, not just strength.';
+            }
+
+            resultEl.style.display = 'block';
+            setTimeout(() => {
+                scoreFill.style.width = Math.min(pct, 100) + '%';
+            }, 100);
+
+            // Save to mindwellUser in localStorage
+            const rawUser = localStorage.getItem('mindwellUser');
+            const user = rawUser ? JSON.parse(rawUser) : { name: 'Guest', age: '', gender: '', joinedAt: new Date().toLocaleDateString('en-IN', {day:'numeric',month:'long',year:'numeric'}), results: {} };
+            if (!user.results) user.results = {};
+            user.results.stress = score;
+            user.results.stressDate = new Date().toLocaleDateString('en-IN', {day:'numeric', month:'long', year:'numeric'});
+            localStorage.setItem('mindwellUser', JSON.stringify(user));
+            localStorage.setItem('lastStressScore', score);
+            resultEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    </script>
+</body>
+</html>

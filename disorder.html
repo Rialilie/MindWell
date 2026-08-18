@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindWell — Disorder Screening</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root { --navy:#0d1b2a;--teal:#2ec4b6;--sage:#7fb5a0;--cream:#e8e0d0;--cream-dim:#b8b0a0;--white:#f5f2ee;--card-bg:#162235;--warning:#f0a060;--danger:#e06060; }
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Inter',sans-serif;min-height:100vh;background-color:var(--navy);color:var(--white);overflow-x:hidden;position:relative}
+        body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(46,196,182,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(46,196,182,0.03) 1px,transparent 1px);background-size:60px 60px;z-index:0;pointer-events:none}
+        .orb{position:fixed;border-radius:50%;filter:blur(120px);z-index:0;pointer-events:none}
+        .orb-1{width:500px;height:500px;background:rgba(46,196,182,0.07);top:-150px;right:-80px;animation:orbDrift 12s ease-in-out infinite alternate}
+        .orb-2{width:350px;height:350px;background:rgba(127,181,160,0.06);bottom:-80px;left:-80px;animation:orbDrift 15s ease-in-out infinite alternate-reverse}
+        @keyframes orbDrift{0%{transform:translate(0,0)}100%{transform:translate(30px,40px)}}
+        .shapes{position:fixed;inset:0;pointer-events:none;z-index:0}
+        .tri{position:absolute;width:0;height:0;opacity:0.05;animation:triFloat 14s ease-in-out infinite}
+        .tri-1{border-left:30px solid transparent;border-right:30px solid transparent;border-bottom:52px solid var(--teal);top:8%;left:4%}
+        .tri-2{border-left:20px solid transparent;border-right:20px solid transparent;border-bottom:36px solid var(--sage);top:60%;left:92%;animation-delay:3s;opacity:0.07}
+        .tri-3{border-left:40px solid transparent;border-right:40px solid transparent;border-bottom:70px solid var(--teal);top:80%;left:5%;animation-delay:6s;opacity:0.03}
+        @keyframes triFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-20px) rotate(8deg)}}
+        .page-wrapper{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;padding:60px 20px 60px}
+        .back-link{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;color:var(--teal);font-size:0.78rem;letter-spacing:2px;text-transform:uppercase;text-decoration:none;margin-bottom:40px;opacity:0.7;transition:opacity 0.3s ease,gap 0.3s ease}
+        .back-link:hover{opacity:1;gap:12px}
+        header{text-align:center;margin-bottom:36px;animation:riseUp 0.9s cubic-bezier(0.16,1,0.3,1) both}
+        @keyframes riseUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+        .logo-mark{display:inline-flex;align-items:center;gap:12px;margin-bottom:20px}
+        .logo-line{width:28px;height:1px;background:var(--teal);opacity:0.5}
+        .logo-text{font-size:0.65rem;letter-spacing:4px;text-transform:uppercase;color:var(--teal);opacity:0.8}
+        header h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2.4rem,5vw,3.8rem);font-weight:300;color:var(--white);line-height:1.1;margin-bottom:14px;letter-spacing:-0.5px}
+        header h1 em{font-style:italic;color:var(--teal)}
+        header p{font-size:0.9rem;color:var(--cream-dim);max-width:500px;line-height:1.8;margin:0 auto;font-weight:300}
+        .disclaimer{width:100%;max-width:720px;background:rgba(240,160,96,0.08);border:1px solid rgba(240,160,96,0.25);border-radius:12px;padding:16px 20px;margin-bottom:32px;display:flex;gap:12px;align-items:flex-start;animation:riseUp 0.9s ease both 0.15s}
+        .disclaimer-icon{font-size:1.1rem;margin-top:1px;flex-shrink:0}
+        .disclaimer p{font-size:0.82rem;color:var(--warning);line-height:1.6;font-weight:300}
+        .scale-info{width:100%;max-width:720px;display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px;animation:riseUp 0.9s ease both 0.2s}
+        .scale-chip{padding:6px 14px;border:1px solid rgba(46,196,182,0.15);border-radius:20px;font-size:0.72rem;letter-spacing:0.5px;color:var(--cream-dim);font-weight:300;background:rgba(46,196,182,0.04)}
+        .scale-chip span{color:var(--teal);font-weight:500}
+        .progress-wrap{width:100%;max-width:720px;margin-bottom:28px;animation:riseUp 0.9s ease both 0.25s}
+        .progress-label{display:flex;justify-content:space-between;font-size:0.68rem;letter-spacing:2px;text-transform:uppercase;color:rgba(46,196,182,0.5);margin-bottom:8px}
+        .progress-track{width:100%;height:2px;background:rgba(46,196,182,0.1);border-radius:2px;overflow:hidden}
+        .progress-fill{height:100%;background:var(--teal);border-radius:2px;width:0%;transition:width 0.4s ease}
+        form{width:100%;max-width:720px}
+        .section-label{font-size:0.62rem;letter-spacing:3px;text-transform:uppercase;color:rgba(46,196,182,0.4);margin:28px 0 12px;display:flex;align-items:center;gap:12px}
+        .section-label::after{content:'';flex:1;height:1px;background:rgba(46,196,182,0.08)}
+        .question{background:var(--card-bg);border:1px solid rgba(46,196,182,0.07);border-radius:14px;padding:22px 24px;margin-bottom:14px;opacity:0;animation:cardReveal 0.6s cubic-bezier(0.16,1,0.3,1) forwards;transition:border-color 0.3s ease;position:relative;overflow:hidden}
+        .question::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--teal),transparent);opacity:0;transition:opacity 0.3s ease}
+        .question:focus-within{border-color:rgba(46,196,182,0.18)}
+        .question:focus-within::before{opacity:1}
+        @keyframes cardReveal{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+        .q-row{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+        .q-text{font-size:0.9rem;color:var(--white);line-height:1.6;font-weight:300;flex:1}
+        .q-num-label{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:rgba(46,196,182,0.15);font-weight:300;line-height:1;flex-shrink:0;padding-top:2px}
+        .q-select-wrap{margin-top:14px}
+        .rating-options{display:flex;gap:8px;flex-wrap:wrap}
+        .rating-btn{width:42px;height:42px;border:1px solid rgba(46,196,182,0.15);border-radius:8px;background:transparent;color:var(--cream-dim);font-family:'Inter',sans-serif;font-size:0.85rem;cursor:pointer;transition:all 0.2s ease;display:flex;align-items:center;justify-content:center}
+        .rating-btn:hover{border-color:rgba(46,196,182,0.4);color:var(--teal);background:rgba(46,196,182,0.06)}
+        .rating-btn.selected{border-color:var(--teal);color:var(--navy);background:var(--teal);font-weight:500}
+        .hidden-input{display:none}
+        .submit-wrap{text-align:center;margin-top:36px;animation:riseUp 0.9s ease both 0.8s}
+        .btn-submit{display:inline-flex;align-items:center;gap:12px;padding:16px 44px;border:1px solid rgba(46,196,182,0.4);border-radius:2px;background:transparent;color:var(--teal);font-family:'Inter',sans-serif;font-size:0.82rem;font-weight:400;letter-spacing:2.5px;text-transform:uppercase;cursor:pointer;transition:all 0.35s ease;position:relative;overflow:hidden}
+        .btn-submit::before{content:'';position:absolute;inset:0;background:var(--teal);transform:translateX(-100%);transition:transform 0.35s ease;z-index:-1}
+        .btn-submit:hover{color:var(--navy)}
+        .btn-submit:hover::before{transform:translateX(0)}
+        .btn-arrow{transition:transform 0.3s ease}
+        .btn-submit:hover .btn-arrow{transform:translateX(5px)}
+        #result{display:none;width:100%;max-width:720px;margin-top:36px;animation:riseUp 0.8s ease both}
+        .result-card{background:var(--card-bg);border:1px solid rgba(46,196,182,0.2);border-radius:16px;padding:36px 32px;position:relative;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.4);margin-bottom:20px}
+        .result-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--teal),transparent)}
+        .result-tag{font-size:0.65rem;letter-spacing:3px;text-transform:uppercase;color:var(--teal);opacity:0.7;margin-bottom:12px}
+        .result-primary{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:400;color:var(--white);margin-bottom:8px}
+        .result-severity{display:inline-block;padding:4px 14px;border-radius:20px;font-size:0.75rem;letter-spacing:1.5px;text-transform:uppercase;font-weight:500;margin-bottom:20px}
+        .severity-mild{background:rgba(46,196,182,0.15);color:var(--teal);border:1px solid rgba(46,196,182,0.3)}
+        .severity-moderate{background:rgba(240,160,96,0.15);color:var(--warning);border:1px solid rgba(240,160,96,0.3)}
+        .severity-severe{background:rgba(224,96,96,0.15);color:var(--danger);border:1px solid rgba(224,96,96,0.3)}
+        .result-divider{width:40px;height:1px;background:var(--teal);opacity:0.3;margin:18px 0}
+        .result-desc{font-size:0.88rem;color:var(--cream-dim);line-height:1.8;font-weight:300;margin-bottom:20px}
+        .score-bars{margin-top:24px}
+        .bar-row{margin-bottom:14px}
+        .bar-label{display:flex;justify-content:space-between;font-size:0.75rem;color:var(--cream-dim);margin-bottom:6px}
+        .bar-label span:last-child{color:var(--teal);font-weight:500}
+        .bar-track{height:6px;background:rgba(255,255,255,0.05);border-radius:3px;overflow:hidden}
+        .bar-fill{height:100%;border-radius:3px;background:var(--teal);width:0%;transition:width 1s ease}
+        .emergency-box{background:rgba(224,96,96,0.08);border:1px solid rgba(224,96,96,0.3);border-radius:12px;padding:16px 20px;display:flex;gap:12px;align-items:flex-start;margin-bottom:20px}
+        .emergency-box p{font-size:0.85rem;color:var(--danger);line-height:1.6;font-weight:400}
+        .result-note{font-size:0.75rem;color:rgba(184,176,160,0.4);line-height:1.6;font-weight:300;text-align:center;padding:0 20px}
+        .back-bottom{margin-top:40px;text-align:center;animation:riseUp 0.9s ease both 0.8s}
+        .back-bottom a{color:rgba(46,196,182,0.5);font-size:0.75rem;letter-spacing:2px;text-transform:uppercase;text-decoration:none;transition:color 0.3s ease}
+        .back-bottom a:hover{color:var(--teal)}
+    </style>
+</head>
+<body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="shapes"><div class="tri tri-1"></div><div class="tri tri-2"></div><div class="tri tri-3"></div></div>
+    <div class="page-wrapper">
+        <a href="index.html" class="back-link">← Back to MindWell</a>
+        <header>
+            <div class="logo-mark"><div class="logo-line"></div><span class="logo-text">Clinical Screening</span><div class="logo-line"></div></div>
+            <h1>Disorder <em>Screening</em></h1>
+            <p>A structured assessment to identify symptom patterns. Rate each statement honestly based on your recent experience.</p>
+        </header>
+        <div class="disclaimer">
+            <span class="disclaimer-icon">⚠️</span>
+            <p>This screening is for academic and educational purposes only. It does <strong>not</strong> provide a medical diagnosis. If you are experiencing distress or thoughts of self-harm, please reach out to a mental health professional immediately.</p>
+        </div>
+        <div class="scale-info">
+            <div class="scale-chip"><span>0</span> — Never</div>
+            <div class="scale-chip"><span>1</span> — Rarely</div>
+            <div class="scale-chip"><span>2</span> — Sometimes</div>
+            <div class="scale-chip"><span>3</span> — Often</div>
+            <div class="scale-chip"><span>4</span> — Almost Always</div>
+        </div>
+        <div class="progress-wrap">
+            <div class="progress-label"><span>Progress</span><span id="progressText">0 of 20 answered</span></div>
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+        <form id="assessmentForm">
+            <div class="section-label">Mood & Energy</div>
+            <div class="question" style="animation-delay:0.05s"><div class="q-row"><div class="q-text">I experience extreme mood swings between high energy and deep sadness.</div><div class="q-num-label">01</div></div><div class="q-select-wrap"><input type="hidden" name="bipolar1" value="0" class="hidden-input"><div class="rating-options" data-field="bipolar1"><button type="button" class="rating-btn" data-val="0">0</button><button type="button" class="rating-btn" data-val="1">1</button><button type="button" class="rating-btn" data-val="2">2</button><button type="button" class="rating-btn" data-val="3">3</button><button type="button" class="rating-btn" data-val="4">4</button></div></div></div>
+            <div class="question" style="animation-delay:0.09s"><div class="q-row"><div class="q-text">I feel overly powerful, invincible, or unusually grandiose for days at a time.</div><div class="q-num-label">02</div></div><div class="q-select-wrap"><input type="hidden" name="bipolar2" value="0" class="hidden-input"><div class="rating-options" data-field="bipolar2"><button type="button" class="rating-btn" data-val="0">0</button><button type="button" class="rating-btn" data-val="1">1</button><button type="button" class="rating-btn" data-val="2">2</button><button type="button" class="rating-btn" data-val="3">3</button><button type="button" class="rating-btn" data-val="4">4</button></div></div></div>
+            <div class="question" style="animation-delay:0.13s"><div class="q-row"><div class="q-text">I struggle maintaining relationships due to unpredictable behaviour changes.</div><div class="q-num-label">03</div></div><div class="q-select-wrap"><input type="hidden" name="bipolar3" value="0" class="hidden-input"><div class="rating-options" data-field="bipolar3"><button type="button" class="rating-btn" data-val="0">0</button><button type="button" class="rating-btn" data-val="1">1</button><button type="button" class="rating-btn" data-val="2">2</button><button type="button" class="rating-btn" data-val="3">3</button><button type="button" class="rating-btn" data-val="4">4</button></div></div></div>
+            <div class="section-label">Perception & Reality</div>
+            <div class="question" style="animation-delay:0.17s"><div class="q-row"><div class="q-text">I hear or see things that others around me do not perceive.</div><div class="q-num-label">04</div></div><div class="q-select-wrap"><input type="hidden" name="schizo1" value="0" class="hidden-input"><div class="rating-options" data-field="schizo1"><button type="button" class="rating-btn" data-val="0">0</button><button type="button" class="rating-btn" data-val="1">1</button><button type="button" class="rating-btn" data-val="2">2</button><button type="button" class="rating-btn" data-val="3">3</button><button type="button" class="rating-btn" data-val="4">4</button></div></div></div>
+            <div class="question" style="animation-delay:0.21s"><div class="q-row"><div class="q-text">I strongly believe things that others tell me are not real or true.</div><div class="q-num-label">05</div></div><div class="q-select-wrap"><input type="hidden" name="schizo2" value="0" class="hidden-input"><div class="rating-options" data-field="schizo2"><button type="button" class="rating-btn" data-val="0">0</button><button type="button" class="rating-btn" data-val="1">1</button><button type="button" class="rating-btn" data-val="2">2</button><button type="button" class="rating-btn" data-val="3">3</button><button type="button" class="rating-btn" data-val="4">4</button></div></div></div>
+            <div class="question" style="animation-delay:0.25s"><div class="q-row"><div class="q-text">I feel detached from myself, others, or reality around me.</div><div class="q-num-label">06</div></div><div class="q-select-wrap"><input type="hidden" name="general1" value="0" class="hidden-input"><div class="rating-options" data-field="general1"><button type="button" class="rating-btn" data-val="0">0</button><button type="button" class="rating-btn" data-val="1">1</button><button type="button" class="rating-btn" data-val="2">2</button><button type="button" class="rating-btn" data-val="3">3</button><button type="button" class="rating-btn" data-val="4">4</button></div></div></div>
+            <div class="section-label">Anxiety & Fear</div>
+            <div class="question" style="animation-delay:0.29s"><div class="q-row"><div class="q-text">I constantly feel anxious, tense, or on edge without a clear reason.</div><div class="q-num-label">07</div></div><div class="q-select-wrap"><input type="hidden" name="anxiety1" value="0" class="hidden-input"><div class="rating-options" data-field="anxiety1"><button type="button" class="rating-btn" data-val="0">0</button><button type="button" class="rating-btn" data-val="1">1</button><button type="button" class="rating-btn" data-val="2">2</button><button type="button" class="rating-btn" data-val="3">3</button><button type="button" class="rating-btn" data-val="4">4</button></div></div></div>
+            <div class="question" style="animation-delay:0.33s"><div class="q-row"><div class="q-text">I experience sudden, intense panic attacks with physical symptoms.</div><div class="q-num-label">08</div></div><div class="q-select-wrap"><input type="hidden" name="anxiety2" value="0" class="hidden-input"><div class="rating-options" data-field="anxiety2"><button type="button" class="rating-btn" data-val="0">0</button><button type="button" class="rating-btn" data-val="1">1</button><button type="button" class="rating-btn" data-val="2">2</button><button type="button" class="rating-btn" data-val="3">3</button><button type="button" class="rating-btn" data-val="4">4</button></div></div></div>
+            <div class="question" style="animation-delay:0.37s"><div class="q-row"><div class="q-text">I feel extreme fear in situations where no real danger exists.</div><div class="q-num-label">09</div></div><div class="q-select-wrap"><input type="hidden" name="anxiety3" value="0" class="hidden-input"><div class="rating-options" data-field="anxiety3"><button type="button" class="rating-btn" data-val="0">0</button><button type="button" class="rating-btn" data-val="1">1</button><button type="button" class="rating-btn" data-val="2">2</button><button type="button" class="rating-btn" data-val="3">3</button><button type="button" class="rating-btn" data-val="4">4</button></div></div></div>
+            <div class="section-label">Dissociation & Memory</div>
+            <div class="question" style="animation-delay:0.41s"><div class="q-row"><div class="q-text">I feel like different personalities or identities take control of me at times.</div><div class="q-num-label">10</div></div><div class="q-select-wrap"><input type="hidden" name="dissoc1" value="0" class="hidden-input"><div class="rating-options" data-field="dissoc1"><button type="button" class="rating-btn" data-val="0">0</button><button type="button" class="rating-btn" data-val="1">1</button><button type="button" class="rating-btn" data-val="2">2</button><button type="button" class="rating-btn" data-val="3">3</button><button type="button" class="rating-btn" data-val="4">4</button></div></div></div>
+            <div class="question" style="animation-delay:0.45s"><div class="q-row"><div class="q-text">I lose memory of important events or periods of time in my life.</div><div class="q-num-label">11</div></div><div class="q-select-wrap"><input type="hidden" name="dissoc2" value="0" class="hidden-input"><div class="rating-options" data-field="dissoc2"><button type="button" class="rating-btn" data-val="0">0</button><button type="button" class="rating-btn" data-val="1">1</button><button type="button" class="rating-btn" data-val="2">2</button><button type="button" class="rating-btn" data-val="3">3</button><button type="button" class="rating-btn" data-val="4">4</button></div></div></div>
+            <div class="section-label">Depression & Mood</div>
+            <div class="question" style="animation-delay:0.49s"><div class="q-row"><div class="q-text">I feel hopeless, empty, or persistently sad most days.</div><div class="q-num-label">12</div></div><div class="q-select-wrap"><input type="hidden" name="depression1" value="0" class="hidden-input"><div class="rating-options" data-field="depression1"><button type="button" class="rating-btn" data-val="0">0</button><button type="button" class="rating-btn" data-val="1">1</button><button type="button" class="rating-btn" data-val="2">2</button><button type="button" class="rating-btn" data-val="3">3</button><button type="button" class="rating-btn" data-val="4">4</button></div></div></div>
+            <div class="question" style="animation-delay:0.53s"><div class="q-row"><div class="q-text">I have lost interest or pleasure in activities I once enjoyed.</div><div class="q-num-label">13</div></div><div class="q-select-wrap"><input type="hidden" name="depression2" value="0" class="hidden-input"><div class="rating-options" data-field="depression2"><button type="button" class="rating-btn" data-val="0">0</button><button type="button" class="rating-btn" data-val="1">1</button><button type="button" class="rating-btn" data-val="2">2</button><button type="button" class="rating-btn" data-val="3">3</button><button type="button" class="rating-btn" data-val="4">4</button></div></div></div>
+            <div class="question" style="animation-delay:0.57s"><div class="q-row"><div class="q-text">My sleep is severely disturbed — too much, too little, or very irregular.</div><div class="q-num-label">14</div></div><div class="q-select-wrap"><input type="hidden" name="depression3" value="0" class="hidden-input"><div class="rating-options" data-field="depression3"><button type="button" class="rating-btn" data-val="0">0</button><button type="button" class="rating-btn" data-val="1">1</button><button type="button" class="rating-btn" data-val="2">2</button><button type="button" class="rating-btn" data-val="3">3</button><button type="button" class="rating-btn" data-val="4">4</button></div></div></div>
+            <div class="section-label">Impulse Control</div>
+            <div class="question" style="animation-delay:0.61s"><div class="q-row"><div class="q-text">I experience uncontrollable anger outbursts that I later regret.</div><div class="q-num-label">15</div></div><div class="q-select-wrap"><input type="hidden" name="impulse1" value="0" class="hidden-input"><div class="rating-options" data-field="impulse1"><button type="button" class="rating-btn" data-val="0">0</button><button type="button" class="rating-btn" data-val="1">1</button><button type="button" class="rating-btn" data-val="2">2</button><button type="button" class="rating-btn" data-val="3">3</button><button type="button" class="rating-btn" data-val="4">4</button></div></div></div>
+            <div class="question" style="animation-delay:0.65s"><div class="q-row"><div class="q-text">I act aggressively or impulsively without considering the consequences.</div><div class="q-num-label">16</div></div><div class="q-select-wrap"><input type="hidden" name="impulse2" value="0" class="hidden-input"><div class="rating-options" data-field="impulse2"><button type="button" class="rating-btn" data-val="0">0</button><button type="button" class="rating-btn" data-val="1">1</button><button type="button" class="rating-btn" data-val="2">2</button><button type="button" class="rating-btn" data-val="3">3</button><button type="button" class="rating-btn" data-val="4">4</button></div></div></div>
+            <div class="question" style="animation-delay:0.69s"><div class="q-row"><div class="q-text">I struggle controlling sudden impulses even when I know they are harmful.</div><div class="q-num-label">17</div></div><div class="q-select-wrap"><input type="hidden" name="impulse3" value="0" class="hidden-input"><div class="rating-options" data-field="impulse3"><button type="button" class="rating-btn" data-val="0">0</button><button type="button" class="rating-btn" data-val="1">1</button><button type="button" class="rating-btn" data-val="2">2</button><button type="button" class="rating-btn" data-val="3">3</button><button type="button" class="rating-btn" data-val="4">4</button></div></div></div>
+            <div class="section-label">Trauma</div>
+            <div class="question" style="animation-delay:0.73s"><div class="q-row"><div class="q-text">I experience vivid flashbacks or intrusive memories of traumatic events.</div><div class="q-num-label">18</div></div><div class="q-select-wrap"><input type="hidden" name="ptsd1" value="0" class="hidden-input"><div class="rating-options" data-field="ptsd1"><button type="button" class="rating-btn" data-val="0">0</button><button type="button" class="rating-btn" data-val="1">1</button><button type="button" class="rating-btn" data-val="2">2</button><button type="button" class="rating-btn" data-val="3">3</button><button type="button" class="rating-btn" data-val="4">4</button></div></div></div>
+            <div class="question" style="animation-delay:0.77s"><div class="q-row"><div class="q-text">I actively avoid people, places, or things that remind me of past trauma.</div><div class="q-num-label">19</div></div><div class="q-select-wrap"><input type="hidden" name="ptsd2" value="0" class="hidden-input"><div class="rating-options" data-field="ptsd2"><button type="button" class="rating-btn" data-val="0">0</button><button type="button" class="rating-btn" data-val="1">1</button><button type="button" class="rating-btn" data-val="2">2</button><button type="button" class="rating-btn" data-val="3">3</button><button type="button" class="rating-btn" data-val="4">4</button></div></div></div>
+            <div class="section-label">Safety Check</div>
+            <div class="question" style="animation-delay:0.81s;border-color:rgba(224,96,96,0.15)"><div class="q-row"><div class="q-text">I have thoughts of harming myself or ending my life.</div><div class="q-num-label" style="color:rgba(224,96,96,0.2)">20</div></div><div class="q-select-wrap"><input type="hidden" name="risk1" value="0" class="hidden-input"><div class="rating-options" data-field="risk1"><button type="button" class="rating-btn" data-val="0">0</button><button type="button" class="rating-btn" data-val="1">1</button><button type="button" class="rating-btn" data-val="2">2</button><button type="button" class="rating-btn" data-val="3">3</button><button type="button" class="rating-btn" data-val="4">4</button></div></div></div>
+            <div class="submit-wrap">
+                <button type="button" class="btn-submit" onclick="calculate()">Submit Assessment <span class="btn-arrow">→</span></button>
+            </div>
+        </form>
+        <div id="result">
+            <div class="result-card">
+                <div class="result-tag">Assessment Result</div>
+                <div class="result-primary" id="resultPrimary"></div>
+                <div id="resultSeverity"></div>
+                <div class="result-divider"></div>
+                <div class="result-desc" id="resultDesc"></div>
+                <div class="score-bars" id="scoreBars"></div>
+            </div>
+            <div id="emergencyBox"></div>
+            <p class="result-note">This result reflects symptom patterns only and does not constitute a medical diagnosis. Please consult a licensed mental health professional for a proper evaluation.</p>
+        </div>
+        <div class="back-bottom"><a href="index.html">← Return to MindWell Home</a></div>
+    </div>
+    <script>
+        const allGroups = document.querySelectorAll('.rating-options');
+        let answered = new Set();
+        allGroups.forEach(group => {
+            const field = group.dataset.field;
+            const hiddenInput = document.querySelector(`input[name="${field}"]`);
+            group.querySelectorAll('.rating-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    group.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    hiddenInput.value = btn.dataset.val;
+                    answered.add(field);
+                    updateProgress();
+                });
+            });
+        });
+        function updateProgress() {
+            const pct = (answered.size / 20) * 100;
+            document.getElementById('progressFill').style.width = pct + '%';
+            document.getElementById('progressText').textContent = answered.size + ' of 20 answered';
+        }
+        const descriptions = {
+            bipolar:'Your responses suggest patterns associated with Bipolar Spectrum symptoms — significant shifts in mood, energy, and activity levels.',
+            schizophrenia:'Your responses suggest patterns associated with Psychotic Spectrum symptoms — perceptions or beliefs that may differ significantly from those around you.',
+            anxiety:'Your responses suggest patterns associated with Anxiety Disorders — persistent worry, fear, or panic interfering with daily functioning.',
+            dissociation:'Your responses suggest patterns associated with Dissociative experiences — feelings of detachment from identity, memory, or surroundings.',
+            depression:'Your responses suggest patterns associated with Depressive Disorders — persistent low mood, loss of interest, and physical symptoms.',
+            impulse:'Your responses suggest patterns associated with Impulse Control difficulties — challenges managing reactions or behaviours.',
+            ptsd:'Your responses suggest patterns associated with Trauma and Stress-Related symptoms — intrusive memories and heightened reactivity.'
+        };
+        function calculate() {
+            const g = (name) => parseInt(document.querySelector(`input[name="${name}"]`).value) || 0;
+            const scores = {
+                bipolar: g('bipolar1')+g('bipolar2')+g('bipolar3'),
+                schizophrenia: g('schizo1')+g('schizo2')+g('general1'),
+                anxiety: g('anxiety1')+g('anxiety2')+g('anxiety3'),
+                dissociation: g('dissoc1')+g('dissoc2'),
+                depression: g('depression1')+g('depression2')+g('depression3'),
+                impulse: g('impulse1')+g('impulse2')+g('impulse3'),
+                ptsd: g('ptsd1')+g('ptsd2')
+            };
+            const maxScore = {bipolar:12,schizophrenia:12,anxiety:12,dissociation:8,depression:12,impulse:12,ptsd:8};
+            const highest = Object.keys(scores).reduce((a,b) => scores[a]>scores[b]?a:b);
+            const highScore = scores[highest];
+            const maxPossible = maxScore[highest];
+            const pct = Math.round((highScore/maxPossible)*100);
+            let severity, severityClass;
+            if(pct>=65){severity='Severe';severityClass='severity-severe';}
+            else if(pct>=35){severity='Moderate';severityClass='severity-moderate';}
+            else{severity='Mild / Minimal';severityClass='severity-mild';}
+            const labels = {bipolar:'Bipolar Spectrum',schizophrenia:'Psychotic Spectrum',anxiety:'Anxiety Disorder',dissociation:'Dissociative Disorder',depression:'Depressive Disorder',impulse:'Impulse Control',ptsd:'PTSD / Trauma'};
+            document.getElementById('resultPrimary').textContent = labels[highest];
+            document.getElementById('resultSeverity').innerHTML = `<span class="result-severity ${severityClass}">${severity}</span>`;
+            document.getElementById('resultDesc').textContent = descriptions[highest];
+            let barsHTML = '<div style="margin-top:8px;margin-bottom:4px;font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;color:rgba(46,196,182,0.4);">Score Breakdown</div>';
+            Object.keys(scores).forEach(key => {
+                const s=scores[key],m=maxScore[key],p=Math.round((s/m)*100);
+                barsHTML+=`<div class="bar-row"><div class="bar-label"><span>${labels[key]}</span><span>${s} / ${m}</span></div><div class="bar-track"><div class="bar-fill" style="width:${p}%"></div></div></div>`;
+            });
+            document.getElementById('scoreBars').innerHTML = barsHTML;
+            const riskVal = g('risk1');
+            if(riskVal>=2){
+                document.getElementById('emergencyBox').innerHTML=`<div class="emergency-box"><span style="font-size:1.1rem;flex-shrink:0">🆘</span><p><strong>Immediate support is recommended.</strong> Your response to Question 20 indicates you may be experiencing thoughts of self-harm. Please reach out to a mental health professional, trusted person, or crisis helpline right away.</p></div>`;
+            } else {
+                document.getElementById('emergencyBox').innerHTML='';
+            }
+
+            // ✅ SAVE TO LOCALSTORAGE
+            const rawUser = localStorage.getItem('mindwellUser');
+            const user = rawUser ? JSON.parse(rawUser) : {name:'Guest',age:'',gender:'',joinedAt:new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}),results:{}};
+            if(!user.results) user.results={};
+            user.results.disorder = labels[highest];
+            user.results.disorderDesc = descriptions[highest] + ' Severity: ' + severity + '.';
+            user.results.disorderDate = new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+            localStorage.setItem('mindwellUser', JSON.stringify(user));
+
+            const resultEl = document.getElementById('result');
+            resultEl.style.display='block';
+            setTimeout(()=>{document.querySelectorAll('.bar-fill').forEach(b=>{b.style.width=b.style.width;});},100);
+            resultEl.scrollIntoView({behavior:'smooth',block:'start'});
+        }
+    </script>
+</body>
+</html>
